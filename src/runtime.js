@@ -110,6 +110,8 @@ function translateText(node) {
     const parent = node.parentElement;
     // 시계나 점수처럼 매 프레임 바뀌는 숫자와 이미 번역된 한글은 건너뜁니다.
     if (!parent || !/[a-zA-Z?]/.test(node.data) || parent.closest(USER_CONTENT)) return;
+    // 소셜 상태는 강조된 모드명까지 원문 그대로 모아 문장 단위로 번역합니다.
+    if (parent.matches(presenceSelector) || (parent.localName === 'b' && parent.parentElement?.matches(presenceSelector))) return;
     // 관전 문구를 조각별로 바꾸면 어순과 닉네임 구분이 사라집니다.
     if (parent.childElementCount && parent.matches('#data_replay, #data_spectate, #following_spectate')) return;
     if (parent.matches('.supporter_modal center > p > b:only-child') && !/^ALL \d+ LUCKY PLAYERS$/.test(node.data)) return;
@@ -156,10 +158,11 @@ for (const [selector, pattern, replacement] of SELECTOR_TRANSLATIONS) {
     selectorGroups.get(selector).push([pattern, replacement]);
 }
 const accountSelector = '#dialogs .oob_modal > p';
-const combinedSelector = [...selectorGroups.keys(), accountSelector, CARD_SELECTOR].join(', ');
+const combinedSelector = [...selectorGroups.keys(), accountSelector, presenceSelector, CARD_SELECTOR].join(', ');
 
 function translatePhrases(element) {
     if (element.closest(USER_CONTENT)) return;
+    if (element.matches(presenceSelector)) return translatePresence(element);
     if (element.matches(accountSelector)) return translateAccount(element);
     if (element.matches(CARD_SELECTOR)) return translateCard(element);
     const nodes = [];

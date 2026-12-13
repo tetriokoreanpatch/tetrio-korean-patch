@@ -44,6 +44,22 @@
     unicode-range: U+3131-318E, U+AC00-D7A3;
     font-display: swap;
 }
+/* 긴 소셜 상태와 시즌 안내에 쓰이는 Config Condensed. 게임이 선택한
+   CC에서만 한글 폭을 줄입니다. 영문, 상태 아이콘과 일반 C는 그대로 둡니다. */
+@font-face {
+    font-family: CC;
+    font-weight: 500;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/config-condensed-medium-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
+@font-face {
+    font-family: CC;
+    font-weight: 900;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/config-condensed-bold-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
 /* 경고창의 표시 조건과 타이머, F8의 HUN 글꼴은 게임에 맡깁니다. */
 #sigliatrip_idiot_message, #config_account_supporter_bar {
     font-family: C, sans-serif;

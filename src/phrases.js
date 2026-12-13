@@ -1,3 +1,47 @@
+// 내 상태는 아이콘이 뒤에, 친구 목록에서는 앞에 붙습니다.
+const presenceSelector = '#social_status, .social_relationship > p';
+
+function roomPresence(text) {
+    const match = /^(In|Spectating|Ending) (?:a (public|private) custom room|an online|a ROYALE) (game|lobby)$/.exec(text);
+    if (!match) return;
+    const [, action, visibility, place] = match;
+    const name = visibility ? (visibility === 'public' ? '공개 ' : '비공개 ') + TRANSLATIONS['CUSTOM ROOM']
+        : TRANSLATIONS[text.includes('ROYALE') ? 'ROYALE' : 'ONLINE'];
+    if (place === 'lobby') return name + (visibility ? '에서 대기 중' : ' 로비에 있음');
+    if (action === 'Spectating') return name + ' 관전 중';
+    if (action === 'Ending') return name + ' 경기 마무리 중';
+    return name + (visibility ? '에서 게임 중' : ' 게임 중');
+}
+
+function translatePresence(element) {
+    const own = element.id === 'social_status';
+    const children = [...element.children];
+    const icon = own ? children.pop() : children.shift();
+    if (!icon?.matches('img[src^="/res/status/"]') || children.length > 1) return;
+    const text = element.textContent.trim();
+    if (!/^[A-Za-z]/.test(text)) return;
+    const mode = children[0];
+    const parts = [];
+    if (mode) {
+        // 먼저 완성된 문장을 번역해야 'Playing QUICK PLAY'에서 '플레이'가 중복되지 않습니다.
+        if (!mode.matches('b') || mode.childElementCount || mode.childNodes.length !== 1) return;
+        const message = TRANSLATIONS[text] ?? roomPresence(text);
+        const label = TRANSLATIONS[mode.textContent.toUpperCase()];
+        if (!message || !label || message === text) return;
+        const start = message.indexOf(label);
+        if (start < 0) return;
+        mode.firstChild.data = label;
+        parts.push(message.slice(0, start), mode, message.slice(start + label.length));
+    } else {
+        if (!['In Menus', 'Online', 'Offline', 'Away', 'Busy', 'Blocked', 'Not a friend', 'Status unknown'].includes(text)) return;
+        const label = TRANSLATIONS[text] ?? TRANSLATIONS[' ' + text]?.trim() ?? TRANSLATIONS[text.toUpperCase()];
+        if (!label || label === text) return;
+        parts.push(label);
+    }
+    if (own) element.replaceChildren(...parts, ' ', icon);
+    else element.replaceChildren(icon, ' ', ...parts);
+}
+
 // {{0}}, {{1}} 등은 원래 순서대로 번호를 붙인 자식 요소입니다.
 // 원문 전체가 일치하는 경우에만 적용하고, 링크나 이름을 HTML로 다시 파싱하지 않습니다.
 const SELECTOR_TRANSLATIONS = [

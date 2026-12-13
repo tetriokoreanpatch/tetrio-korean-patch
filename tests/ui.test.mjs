@@ -105,7 +105,7 @@ test('keeps the client warning visible and limits bundled fonts to Korean text',
     const family = node => getComputedStyle(node).fontFamily;
     assert.match(await warning.evaluate(family), /^C, sans-serif$/);
     assert.match(await page.locator('.chat_message p').evaluate(family), /^PFW, sans-serif$/);
-    for (const name of ['HUN', 'PFW', 'C']) {
+    for (const name of ['HUN', 'PFW', 'C', 'CC']) {
         const faces = await page.evaluate(async name => {
             const load = text => document.fonts.load('16px ' + name, text);
             return [(await load('한글')).map(face => face.status), (await load('PLAY 123!')).length];
@@ -284,5 +284,49 @@ test('C, PFW and HUN resolve Hangul by game face and weight, including a fallbac
         const {nodeId} = await session.send('DOM.querySelector', {nodeId:root.nodeId, selector});
         const {fonts} = await session.send('CSS.getPlatformFontsForNode', {nodeId});
         assert.deepEqual(fonts.filter(f => f.isCustomFont).map(f => f.familyName), [face], selector);
+    }
+});
+
+test('CC follows game selection, narrows only Hangul and keeps Config heights and weights', async t => {
+    const page = await fixture(t, `
+        <style>
+            #social_status { font: 500 16px C }
+            #social_status.cc { font-family: CC }
+        </style>
+        <div id="social_status" class="cc">Found a <b>TETRA LEAGUE</b> match <img src="/res/status/busy.png"></div>
+        <span style="font:500 18px CC, sans-serif">Earn a badge that reflects your final placement!</span>
+    `);
+    assert.equal(await page.textContent('span'), '최종 순위에 맞는 배지를 받아 보세요!');
+    const session = await page.context().newCDPSession(page);
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const { root } = await session.send('DOM.getDocument');
+    async function koreanFace(selector, family) {
+        await page.evaluate(async () => {
+            document.body.getBoundingClientRect();
+            await document.fonts.ready;
+        });
+        const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector });
+        const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+        assert.deepEqual(fonts.filter(f => f.isCustomFont).map(f => f.familyName), [family], selector);
+    }
+    await koreanFace('span', 'StackConfigCondensedKRMedium');
+    await koreanFace('#social_status b', 'StackConfigCondensedKRBold');
+    await page.locator('#social_status').evaluate(node => node.classList.remove('cc'));
+    await koreanFace('#social_status b', 'StackConfigKRBold');
+    const rows = await page.evaluate(async () => {
+        const canvas = document.createElement('canvas').getContext('2d');
+        async function measure(family, weight) {
+            canvas.font = weight + ' 100px ' + family;
+            const text = '테트라리그상대를찾았어요공개사용자지정방에서대기중';
+            await document.fonts.load(canvas.font, text);
+            const m = canvas.measureText(text);
+            return [m.width, m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+        }
+        return Promise.all([500, 900].map(async w => [await measure('C', w), await measure('CC', w)]));
+    });
+    for (const [regular, condensed] of rows) {
+        assert.ok(Math.abs(condensed[0] / regular[0] - .804) < .002);
+        assert.deepEqual(condensed.slice(1), regular.slice(1));
     }
 });

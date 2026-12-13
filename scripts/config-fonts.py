@@ -1,6 +1,7 @@
-"""Build the two Korean faces for Config using Pretendard JP 1.3.9."""
+"""Build regular and condensed Config companions from Pretendard JP 1.3.9."""
 from hashlib import sha256
 from pathlib import Path
+import re
 from runpy import run_path
 from sys import argv
 from urllib.request import urlopen
@@ -20,7 +21,30 @@ faces = [
      'config-bold-ko.woff2', .83, 79, (1923, 519, 0, 1372)),
 ]
 
+# CC is used for long social statuses and the season badge caption. Include
+# the UI's vocabulary and Hangul compatibility jamo without adding a second
+# full pair of 11,172-syllable fonts to every extension.
+def ui_charset():
+    src = Path(__file__).resolve().parents[1] / 'src'
+    files = [*src.glob('ko/*.json'), *src.glob('*.json'), src / 'interface.css',
+             *(src / f'{name}.js' for name in ('runtime', 'phrases', 'context', 'cards'))]
+    chars = {chr(code) for code in range(0x3131, 0x318F)}
+    for path in files:
+        chars.update(re.findall('[가-힣]', path.read_text(encoding='utf-8')))
+    return chars
+
+
+def build_condensed(data, weight, scale, lift, chars):
+    # Measured CC/C advance ratio in both weights is ~0.804. Both cap
+    # heights are 0.67 em. Match CC's 975/-255 line box in the Korean em.
+    output = f'config-condensed-{weight.lower()}-ko.woff2'
+    build(data, 'StackConfigCondensedKR' + weight, output,
+          (scale * .804, 0, 0, scale, 0, lift), (1997, 522, 0, 1372), charset=chars)
+    print(output)
+
+
 if __name__ == '__main__':
+    chars = ui_charset()
     for weight, expected, output, scale, lift, metrics in faces:
         name = 'PretendardJP-' + weight + '.woff2'
         data = (Path(argv[1]) / name).read_bytes() if len(argv) > 1 else urlopen(base + name, timeout=60).read()
@@ -28,3 +52,4 @@ if __name__ == '__main__':
             raise ValueError('Unexpected font: ' + name)
         build(data, 'StackConfigKR' + weight, output, (scale, 0, 0, scale, 0, lift), metrics)
         print(output)
+        build_condensed(data, weight, scale, lift, chars)

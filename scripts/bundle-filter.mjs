@@ -4,7 +4,10 @@ const read = (file, encoding) => readFile(new URL('../' + file, import.meta.url)
 
 export async function bundledUI() {
     let source = await read('translate.js', 'utf8');
-    for (const name of ['chat-ko', 'menu-ko', 'marks-ko', 'config-medium-ko', 'config-bold-ko', 'time-ko']) {
+    for (const name of [
+        'chat-ko', 'menu-ko', 'marks-ko', 'time-ko',
+        'config-medium-ko', 'config-bold-ko', 'config-condensed-medium-ko', 'config-condensed-bold-ko',
+    ]) {
         const font = await read(`fonts/${name}.woff2`, 'base64');
         const url = `https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/${name}.woff2`;
         if (!source.includes(url)) throw new Error('글꼴 경로를 확인하세요. ' + name);

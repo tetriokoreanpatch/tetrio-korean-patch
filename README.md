@@ -97,8 +97,11 @@ node scripts/check-game.mjs /path/to/tetrio.js
 | HUN의 시간 표시 | 한나체 Air 110% | 제니스 순위표 갱신과 가입 시점에 쓰던 BMHANNAAirDMJ |
 | PFW | Orbit Regular | 채팅, 쪽지와 고정폭 입력칸 |
 | C (Config) | Pretendard JP Medium / Bold | 수정된 클라이언트 경고, 후원, 업적 설명 |
+| CC (Config Condensed) | Pretendard JP Medium / Bold, 한글 폭 80.4% | 긴 소셜 상태, 시즌 배지 설명 |
 
 Config Regular와 Bold의 CSS 굵기는 게임에서 각각 500과 900입니다. 한글도 같은 두 단계에 등록합니다. `C, sans-serif`처럼 대체 글꼴이 이어져도 같은 조합을 씁니다.
+
+Config Condensed에서는 일반 Config와 한글 높이와 기준선을 맞추고, 두 영문 서체의 폭 비율에 맞춰 글자와 글자 간격을 가로로만 줄였습니다. 소셜 창에서 C와 CC의 선택은 게임이 담당합니다. 내 상태와 친구 상태는 문장 단위로 번역하며 상태 아이콘의 위치와 모드명 강조를 보존합니다.
 
 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
 
@@ -117,7 +120,7 @@ npm test
 
 메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 기존 패치가 사용하던 Orbit Regular 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `Orbit-Regular.woff2` 경로를 지정할 수도 있습니다.
 
-Config용 한글 글꼴을 다시 만들려면 같은 가상 환경에서 `python scripts/config-fonts.py`를 실행하세요. Pretendard JP v1.3.9의 원본 해시를 확인한 뒤 두 굵기를 생성합니다. 파일이 이미 있다면 `PretendardJP-Medium.woff2`와 `PretendardJP-Bold.woff2`가 있는 폴더를 인수로 넘겨도 됩니다. 글꼴을 바꾼 뒤에는 확장 프로그램과 PLUS 패키지를 다시 빌드하세요.
+Config와 Config Condensed용 한글 글꼴은 같은 가상 환경에서 `python scripts/config-fonts.py`로 생성합니다. Pretendard JP v1.3.9의 원본 해시를 확인한 뒤 각각 두 굵기를 만듭니다. 파일이 이미 있다면 `PretendardJP-Medium.woff2`와 `PretendardJP-Bold.woff2`가 있는 폴더를 인수로 넘겨도 됩니다. CC에는 UI 소스에 쓰인 한글과 호환 자모만 담으므로 CC 문구에 새 음절을 추가할 때 글꼴을 다시 생성하세요. 글꼴을 바꾼 뒤에는 확장 프로그램과 PLUS 패키지를 다시 빌드하세요.
 
 한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts), JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit), 길형진의 [Pretendard JP](https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp)를 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
 
