@@ -10,6 +10,8 @@ const SOUND_LABELS = {
 };
 
 const TEXT_RULES = [
+    ['#notifications .notification > p, #notifications > div > p', /^the sound effects could not be loaded due to an error: (.+)$/,
+        (_, reason) => reason === 'failed to fetch' ? '효과음 파일을 내려받지 못했어요.' : '효과음을 불러오지 못했어요. (' + reason + ')'],
     ['#about_line', /^BY\s+$/, '제작 '],
     ['.credit_title', /^ALUMNI$/, '이전 참여자'],
     // 실제 프리셋 ID는 설정값으로 쓰이므로 직접 수정했을 때의 표시만 번역합니다.
@@ -36,7 +38,6 @@ const TEXT_RULES = [
         '최근에 이미 $1 님을 신고했어요. 같은 사용자의 신고는 한 건으로 처리하니 중요한 정보를 추가할 때만 다시 신고해 주세요. 신고 기능을 악용하면 이용이 제한될 수 있어요.'],
     ['[id^="account_connection_"][id$="_link"]', /^LINK$/, '연동'],
     ['#version_line', /^version (.+) \(press F8 for more info\)$/, '버전 $1 (F8로 자세히 보기)'],
-    ['[id^="dirtyflag_"]', /^OK$/, '정상'],
     ['#dirtyflag_gfx, #dirtyflag_gl, #dirtyflag_client', /^DIRTY( \([^)]+\))?$/, '재시작 필요$1'],
     ['#dirtyflag_net', /^RIBBON'D$/, '재연결됨'],
     ['#dirtyflag_net', /^BAD$/, '연결 불안정'],

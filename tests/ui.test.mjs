@@ -147,3 +147,55 @@ test('keeps inline buttons, countries, chat names and animated card letter nodes
     assert.equal(await page.getAttribute('.leveltag','title'), '다음 레벨까지 45% 진행');
     assert.equal(await page.textContent('#roomprepare_detail'), '3 / 5명 준비 완료');
 });
+
+test('distinguishes handling, counters, reset targets and navigation by the owning control', async t => {
+    const page = await fixture(t, `
+        <div id="handling_irs_hold">HOLD</div><div id="handling_ihs_hold"> HOLD </div>
+        <div id="list_request_scroller"><div class="scroller_item" data-id="hold"><h1>HOLD</h1></div></div>
+        <div class="room_config_spinner">hold</div><div class="room_config_spinner">RESET</div>
+        <b>HOLD</b><div id="handling_reset">RESET</div><div id="zen_destroy">RESET</div>
+        <div id="reset_step2_button">RESET</div><div id="zenith_deck_reset">reset</div>
+        <button id="entry_button">JOIN</button><button id="return_button">JOIN</button>
+        <button id="social_dm_button_snipe"><img>JOIN</button>
+        <button id="backtoroom">NEXT</button><button id="backtoleague">NEXT</button>
+        <button id="config_account_avatar_remove">REMOVE</button>
+        <button id="account_connection_discord_remove">REMOVE</button>`);
+    assert.deepEqual(await page.locator('body > div:not(#list_request_scroller), h1, b').allTextContents(),
+        ['누르고 있기', ' 누르고 있기 ', '홀드 횟수', 'hold', 'RESET', '홀드', '기본값 복원', '진행 초기화', '재설정', '모두 해제']);
+    assert.deepEqual(await page.locator('button').allTextContents(),
+        ['접속하기', '접속하기', '방 참가', '방으로', '리그로', '제거', '연동 해제']);
+    await page.locator('#list_request_scroller').evaluate(list => {
+        list.innerHTML = '<div data-id="RANDOMbattle"></div><div class="scroller_item" data-id="hold"><h1>HOLD</h1></div>';
+    });
+    assert.equal(await page.textContent('#list_request_scroller h1'), 'HOLD');
+});
+
+test('keeps a confirmation sentence, account name and copyable ban ID intact', async t => {
+    const page = await fixture(t, `
+        <div id="deletion_step1_form"><h1>delete your account</h1></div>
+        <div id="deletion_step2_form"><h1>delete your account</h1></div>
+        <div id="dialogs"><div class="oob_modal"></div></div>
+        <p class="modal_also">ban id <span style="user-select: all;"><span>BAN!</span>PLAY</span></p>`);
+    const modal = page.locator('.oob_modal');
+    await modal.evaluate(el => {
+        el.innerHTML = '<p>delete your account <span class="inline_self">RESET</span> and all attached data?</p>';
+    });
+    assert.deepEqual(await page.locator('h1').allTextContents(), ['계정 삭제', '계정 삭제']);
+    assert.equal(await modal.textContent(), 'RESET 계정과 관련 데이터를 모두 삭제할까요?');
+    assert.equal(await page.textContent('.inline_self'), 'RESET');
+    assert.equal(await page.textContent('.modal_also > span'), 'BAN!PLAY');
+});
+
+test('distinguishes season notices, match intros, rank status and technical errors', async t => {
+    const page = await fixture(t, `
+        <div id="pair_intro_p1">GET READY FOR</div><div id="pair_intro_p2">THE NEXT BATTLE</div>
+        <div id="dialogs"><div class="oob_modal patchnotes wide_modal"><h2>GET READY FOR</h2><h1>SEASON 2</h1></div></div>
+        <div id="enter_matchmaking"><p>UNRANKED</p></div><button>UNRANKED</button>
+        <div id="notifications"><div><p>the sound effects could not be loaded due to an error: failed to fetch</p></div></div>`);
+    assert.deepEqual(await page.locator('[id^=pair_intro], h2, h1, p, button').allTextContents(),
+        ['다음 대결을', '준비하세요', '곧 시작합니다', '시즌 2', '랭크 미반영', '랭크 없음', '효과음 파일을 내려받지 못했어요.']);
+    await page.locator('#notifications p').evaluate(el => {
+        el.textContent = 'the sound effects could not be loaded due to an error: decoder e12';
+    });
+    assert.equal(await page.textContent('#notifications p'), '효과음을 불러오지 못했어요. (decoder e12)');
+});

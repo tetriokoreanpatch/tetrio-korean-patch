@@ -64,6 +64,7 @@ npm run build:plus -- /path/to/app.asar
 | 수정할 내용 | 소스 |
 | --- | --- |
 | 메뉴와 도움말 | `src/ko/*.json`, 도움말은 `tooltips.json` |
+| 같은 원문을 다른 뜻으로 쓰는 버튼과 제목 | `src/context-ko.json`의 원문별 CSS 선택자 |
 | 숫자와 링크가 섞인 문장, 화면별 표현, 카드 이름 | `src/phrases.js`, `src/context.js`, `src/cards.js` |
 | 화면 변경 감지와 번역 제외 영역, 글꼴과 배치 | `src/runtime.js`, `src/interface.css` |
 | 게임 중 카운터, 효과, 층 이름, 시간 단위, 과제 | `src/game-ko/*.json`, 적용 규칙은 `src/game.js` |
@@ -96,3 +97,14 @@ npm test
 한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts)와 JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit)을 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
 
 TETR.IO, TETR.IO 로고, TETRA LEAGUE, OSK와 OSK 로고는 OSK의 상표입니다.
+
+## 문자열 전체 추출
+
+`npm run extract:strings -- /path/to/input /path/to/output`은 입력 폴더의 JS, HTML, CSS, JSON 파일을 하위 폴더까지 읽습니다. 출력은 입력 폴더 밖에 둡니다. 게임 파일을 실행하지 않으며 번역 사전을 변경하지 않습니다. 로그인 정보, 개인 대화, 계정 데이터가 포함된 프로필이나 네트워크 기록을 입력으로 사용하지 마세요.
+
+- `occurrences.jsonl`은 중복을 포함한 위치별 원문, `unique.jsonl`은 각 원문과 출현 ID 목록입니다. 위치의 줄과 열은 1부터, UTF-16 오프셋은 0부터 세며 끝은 포함하지 않습니다.
+- JS는 따옴표 문자열, 객체의 문자열 키, 템플릿의 모든 조각과 빈 문자열을 토큰과 대조합니다. 완성형 템플릿과 결합식은 별도 행에 `{{0}}` 등의 슬롯으로 표시합니다. 슬롯에 런타임 값을 대입하지 않습니다. 인코딩된 HTML 등 파생 행은 바깥 문자열의 위치와 내부 위치를 구분합니다.
+- `manifest.json`에 파일별 해시, 처리 건수, 오류가 기록됩니다. `review.json`은 검수 편의용 분류입니다. 사전 일치만으로 실행 중 번역을 보장할 수 없습니다. `music.json`의 곡명과 아티스트는 번역하지 않습니다.
+- `contexts.json`에서 웹 클라이언트(`client/`), 실행 화면(`runtime/`), 튜토리얼(`tutorial/`)의 반복 문구를 찾습니다. 같은 원문을 다른 곳에서 사용해도 각 위치의 ID와 분류를 유지합니다. 문맥별 사전에 등록된 항목은 한 곳에서만 발견되어도 함께 기록합니다. 후보를 묶을 때만 줄바꿈 없는 공백을 일반 공백으로 바꾸고 양끝 공백을 제외합니다.
+- 상위 폴더명을 출처 그룹으로 사용합니다. 과거 패치 노트는 `notes/`로 분리할 수 있습니다. `*.ui.json`은 공개 고정 문구로 정제한 배열만 받습니다. 각 행에 문자열 필드 `text`, `location`, `kind`, `screen`이 필요합니다.
+- 배경 지식과 용어 구분은 [한국어 번역 참고서](docs/terminology-ko.md)에 있습니다.

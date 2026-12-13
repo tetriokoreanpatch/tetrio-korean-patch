@@ -3,11 +3,28 @@ style.id = 'tetrio-korean-patch';
 style.textContent = fontFace;
 (document.head || document.documentElement).appendChild(style);
 
+// 곡명과 아티스트는 원제, 사용자 추가 곡까지 그대로 둡니다.
+// 다른 설정에도 쓰이는 선택 목록은 무작위 재생 항목으로 음악 목록만 구분합니다.
+const musicModes = ['RANDOM', 'RANDOMcalm', 'RANDOMbattle'];
+const exceptMusicModes = attr => musicModes.map(mode => `:not([${attr}="${mode}"])`).join('');
+const MEDIA_CONTENT = [
+    '#now_playing', '#now_playing_jp', '#bgmtweak .bgmtweak_header[data-id]',
+    '.music_picker[data-song]' + exceptMusicModes('data-song'),
+    '#list_request_scroller:has(> [data-id="RANDOMbattle"]) > .scroller_item[data-id]' + exceptMusicModes('data-id'),
+    '#soundtest_currentsound', '[id^="soundtest_currentsong"]', '#soundtest_searchquery', '#soundtest_searchitems',
+    // 크레딧에서 이름 링크 옆의 .jp_kana는 번역할 역할 설명입니다.
+    '.credit_owner > .flex-item:has(> .jp_kana:only-child)', '.tetra_live_item',
+].join(', ');
+
 // 채팅, 닉네임, 방 이름은 메뉴 문구와 같아도 번역하지 않습니다.
 // 텍스트 노드만 나중에 삽입되거나 수정된 경우에도 조상까지 확인합니다.
 const USER_CONTENT = [
     'script', 'style', 'noscript', 'textarea', '[contenteditable=true]',
-    '.quickjoin > span', '#soundtest_searchquery', '#soundtest_currentsong_name', '#soundtest_currentsong_artist',
+    // 설정 선택 후 이 요소의 innerHTML을 그대로 서버에 보냅니다.
+    '.room_config_spinner:not(.music_picker)',
+    // 복사할 제재 ID에는 BAN! 접두어도 포함됩니다.
+    '.modal_also > span[style*="user-select: all"]',
+    MEDIA_CONTENT, '.quickjoin > span',
     '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed))',
     '.banreason .context', '.tetra_pop[data-username]',
     '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span',
@@ -17,7 +34,7 @@ const USER_CONTENT = [
     '#me_username', '#tetra_me_username', '.scroller_player > h1', '.record_owner',
     '.social_relationship > h1 > span', '#social_dm_username', '#registeralt_username',
     '#room_listing_name', '.room_listing_name', '#room_content_name', '.room_listing_id',
-    '.credit_tm', '.tetra_live_item', '.leagueplayer_name',
+    '.credit_tm', '.leagueplayer_name',
 ].join(', ');
 
 function lookup(dict, value) {
@@ -26,6 +43,16 @@ function lookup(dict, value) {
     const trimmed = key.trim();
     if (!trimmed || !Object.hasOwn(dict, trimmed)) return value;
     return value.replace(/\S[\s\S]*\S|\S/, () => dict[trimmed]);
+}
+
+function translateLabel(parent, source) {
+    const key = source.replaceAll('\u00a0', ' ').trim();
+    if (Object.hasOwn(CONTEXT_LABELS, key)) {
+        for (const [selector, label] of Object.entries(CONTEXT_LABELS[key])) {
+            if (parent.matches(selector)) return source.replace(/\S[\s\S]*\S|\S/, () => label);
+        }
+    }
+    return lookup(TRANSLATIONS, source);
 }
 
 const countryNames = new Intl.DisplayNames(['ko'], { type: 'region', fallback: 'none' });
@@ -39,6 +66,7 @@ function translateAttributes(element) {
     for (const name of attributes) {
         const value = element.getAttribute(name);
         if (!value) continue;
+        if ((name === 'title' || name === 'data-title') && element.closest(MEDIA_CONTENT)) continue;
         let result = lookup(name === 'title' ? TOOLTIPS : TRANSLATIONS, value);
         if (name === 'title' && element.matches('.leveltag')) {
             result = result.replace(/^(\d+)% towards next level$/, '다음 레벨까지 $1% 진행');
@@ -58,7 +86,7 @@ function translateText(node) {
     const parent = node.parentElement;
     // 시계나 점수처럼 매 프레임 바뀌는 숫자와 이미 번역된 한글은 건너뜁니다.
     if (!parent || !/[a-zA-Z?]/.test(node.data) || parent.closest(USER_CONTENT)) return;
-    let value = lookup(TRANSLATIONS, node.data);
+    let value = translateLabel(parent, node.data);
     if (parent.matches('#ttsdtc_dialog p > b')) {
         value = node.data.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:st|nd|rd|th)$/,
             (_, month, day) => (1 + 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3) + '월 ' + day + '일');

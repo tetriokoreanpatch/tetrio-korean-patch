@@ -9,12 +9,15 @@
     "build": "node scripts/build-ui.mjs && node scripts/build-extensions.mjs",
     "build:plus": "node scripts/build-ui.mjs && node scripts/build-plus.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "audit:ui": "node scripts/audit-ui.mjs"
+    "audit:ui": "node scripts/audit-ui.mjs",
+    "extract:strings": "node scripts/extract-strings.mjs"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
     "acorn": "8.19.2",
+    "css-tree": "3.2.1",
     "fflate": "0.8.4",
+    "parse5": "8.1.1",
     "playwright": "1.66.0"
   }
 }

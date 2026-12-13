@@ -168,7 +168,7 @@ const TRANSLATIONS = {
   "banner updated!": "배너를 변경했어요!",
   "bio changed!": "자기소개를 변경했어요!",
   "buying in bulk": "장기 구매",
-  "by joining, you accept the ": "참여하면 다음 항목에 동의하게 돼요. ",
+  "by joining, you accept the ": "접속하면 다음 항목에 동의하게 돼요. ",
   "change how often some songs play": "각 곡의 재생 빈도를 조절해요",
   "change your country": "국가 변경",
   "change your username": "닉네임 변경",
@@ -179,7 +179,6 @@ const TRANSLATIONS = {
   "custom room ID": "방 ID",
   "customize your profile with a ": "나만의 ",
   "delete my account": "내 계정 삭제",
-  "delete your account": "계정 삭제",
   "disabling two-factor authentication…": "이중 인증 끄는 중…",
   "display publicly": "프로필에 공개",
   "e.g. \"In QUICK PLAY lobby\", \"In a public custom room\". People who can see what room you're in can also quickly join said room. Private rooms are always hidden.": "‘빠른 플레이 로비에 있음’이나 ‘공개 사용자 지정 방에 있음’처럼 표시돼요. 내가 있는 방을 볼 수 있는 사람은 그 방에 바로 들어올 수도 있어요. 비공개 방은 항상 숨겨져요.",
@@ -318,20 +317,22 @@ const TRANSLATIONS = {
   "• your TETRA LEAGUE rank": "• 테트라 리그 랭크",
   "…as well as a six-digit code from your authenticator app, or one of your recovery codes": "인증 앱의 6자리 코드나 복구 코드도 함께 입력하세요.",
   "\"An impossible situation! A daring illusionist! Will he make it out alive?\"": "\"절체절명의 위기! 대담한 마술사! 과연 그는 살아서 빠져나올 수 있을까요?\"",
-  "\"Could you please stop dying?\"": "\"그만 좀 죽어 줄래?\"",
+  "\"Could you please stop dying?\"": "“혹시 그만 좀 죽어 주실 수 있을까요?”",
   "\"Escape has become a distant dream, yet still we struggle...\"": "\"탈출은 아득한 꿈이 되었지만, 우린 여전히 발버둥 친다...\"",
-  "\"Have I been here before..?\"": "\"나, 여기 와 본 적이 있나…?\"",
+  "\"Have I been here before..?\"": "“어라… 여기 와 본 것 같은데?”",
   "\"Some day, everyone will remember your name!\" -Tetra League Ad": "\"언젠가 모두가 당신의 이름을 기억할 거예요!\" - 테트라 리그 광고",
+  "\"Some day, everyone will remember your name!\" —Tetra League Ad": "“언젠가 모두가 당신의 이름을 기억할 거예요!” — 테트라 리그 광고",
   "\"With this divine power, we'll be unstoppable!\" -Mathis, Core Engineer": "\"이 신성한 힘만 있으면 그 누구도 우릴 막을 수 없어!\" - 코어 엔지니어 마티스",
+  "\"With this divine power, we'll be unstoppable!\" —Mathis, Core Engineer": "“이 신성한 힘만 있으면 그 누구도 우릴 막을 수 없어!” — 코어 엔지니어 마티스",
   "1-8 STACKING": "1-8 스태킹",
   "1-8 Stacking": "1-8 스태킹",
   "10PC": "올 클리어 10회",
   "20TSD": "T-스핀 더블 20회",
   "40 LINES games completed": "끝까지 플레이한 40줄 경기 수",
-  "A (poorly guarded) secret.": "모두가 아는 비밀.",
+  "A (poorly guarded) secret.": "쉿, (너도 알고 나도 아는) 비밀이에요.",
   "A MODERN CLASSIC": "모던 클래식",
   "A display of power for those willing to bear its burden.": "그 무게를 기꺼이 짊어질 자만이 드러낼 수 있는 힘.",
-  "A signature move worthy of being the first strike AND the calling card.": "선제공격이자 자신의 명함이 될 만한 필살기.",
+  "A signature move worthy of being the first strike AND the calling card.": "첫 수만 봐도 누군지 알겠죠?",
   "A simple strategy that can overwhelm even the most poised of masters.": "아무리 침착한 고수라도 압도할 수 있는 단순한 전략.",
   "ACHIEVEMENTS": "업적",
   "AGAINST ALL ODDS": "모든 역경을 딛고",
@@ -344,6 +345,7 @@ const TRANSLATIONS = {
   "CHAMPION OF THE LOBBY": "로비의 챔피언",
   "CONTENDER": "경쟁자",
   "Clear 40 LINES using 10 Quads in column 2 or 9": "2열 또는 9열에서 쿼드 10번으로 40줄 지우기",
+  "Clear 40 LINES using 40 Spin Singles": "스핀 싱글 40번으로 40줄 지우기",
   "Clear 40 LINES using a Quad in each of the 10 columns": "10개 열에서 각각 쿼드를 한 번씩 해 40줄 지우기",
   "Clear 40 LINES using as few inputs as possible": "최대한 적은 키 입력으로 40줄 지우기",
   "Clear 40 LINES using only All Clears": "올 클리어만으로 40줄 지우기",
@@ -355,16 +357,17 @@ const TRANSLATIONS = {
   "DEADLOCK": "데드락",
   "DETAIL ORIENTED": "꼼꼼함",
   "DIVINE MASTERY": "신성한 통달",
-  "Death by exactly 40 cuts.": "딱 마흔 번 베어 끝내기.",
+  "Death by exactly 40 cuts.": "한 줄씩, 딱 마흔 번이면 끝.",
   "Don't look back.": "뒤돌아보지 말아요.",
-  "Don't reset.": "다시 시작하지 말아요.",
-  "Don't waste the I-Piece!": "I 블록을 낭비하지 마세요!",
+  "Don't reset.": "재시작은 참으세요.",
+  "Don't waste the I-Piece!": "귀한 I 블록, 허투루 쓰지 마세요!",
   "ELEGANCE": "우아함",
   "EMPEROR'S DECADENCE": "황제의 타락",
   "EMPTY BOX": "빈 상자",
   "Elegance": "우아함",
   "Embrace the unexpected.": "뜻밖의 상황도 즐겨 보세요.",
   "End the week on weekly leaderboards with a high rank. (+10pts to Top 3, +5pts to Top 10, +3pts to Top 25, +1pts to Top 100)": "주간 리더보드 상위권으로 한 주를 마무리하세요. (3위 이내 +10점, 10위 이내 +5점, 25위 이내 +3점, 100위 이내 +1점)",
+  "Even as we bleed, we keep holding on...": "피를 흘리면서도 우린 서로의 손을 놓지 않아…",
   "Flashy techniques are a staple amongst Tetra League's glory-seeking competitors.": "영광을 꿈꾸는 테트라 리그 선수들에게 화려한 기술은 기본이죠.",
   "GARBAGE ATTACKER": "쓰레기 줄 공격수",
   "GARBAGE OFFENSIVE": "쓰레기 줄 공세",
@@ -373,7 +376,7 @@ const TRANSLATIONS = {
   "GUARDIAN ANGEL": "수호 천사",
   "Garbage Attacker": "쓰레기 줄 공격수",
   "Garbage Offensive": "쓰레기 줄 공세",
-  "Greater than the sum of its parts?": "하나씩 더한 것보다 더 큰 힘을 낼까요?",
+  "Greater than the sum of its parts?": "블록을 쌓다 보면 블록 그 이상의 무언가가 될까요?",
   "ISSUE #": "발급 번호 #",
   "Inspiration is nothing short of magic.": "영감은 그 자체로 마법이에요.",
   "Keep up the pressure.": "계속 몰아붙이세요.",
@@ -382,17 +385,20 @@ const TRANSLATIONS = {
   "MR. BOARDWIDE": "미스터 보드와이드",
   "Master of all columns.": "모든 열을 정복한 달인.",
   "Match great obstacles with greater determination.": "큰 시련에는 더 큰 의지로 맞서세요.",
-  "No skill without experience.": "경험이 쌓여야 실력도 늘죠.",
+  "Mere sacrifices in the pursuit of greatness...": "정상에 오르려면 이 정도 희생쯤이야…",
+  "NAGA EYES": "나가의 눈",
+  "No skill without experience.": "경험치가 쌓여야 실력도 쌓이죠.",
   "OPENER MAIN": "오프너 메인",
   "PLAYERS": "플레이어",
   "PLONK": "플롱크",
   "POWERLEVELLING": "폭풍 레벨 업",
   "Partners in expertise.": "실력으로 뭉친 두 사람.",
-  "Path of least resistance.": "가장 수월한 길.",
+  "Path of least resistance.": "최소한의 입력으로 가는 길.",
   "Plonk": "플롱크",
-  "Pour intention into each piece, and even a single bag can shake the world.": "블록 하나하나에 뜻을 담으면 한 가방만으로도 세상을 뒤흔들 수 있어요.",
+  "Pour intention into each piece, and even a single bag can shake the world.": "한 수 한 수에 뜻을 담으면 블록 일곱 개로도 세상을 뒤흔들 수 있어요.",
   "Redefine your limits or succumb to his chains.": "한계를 새로 쓰지 못하면 악마의 사슬에 묶이고 말 거예요.",
   "SECRET GRADE": "비밀 등급",
+  "SNAKE EYES": "뱀의 눈",
   "SPEED PLAYER": "스피드 플레이어",
   "SPRINTER": "스프린터",
   "STACKER": "스태커",
@@ -424,12 +430,13 @@ const TRANSLATIONS = {
   "The Devil's lesson in humility.": "악마가 가르쳐 주는 겸손.",
   "The Lovers": "연인",
   "The Spike of all Time": "역대급 스파이크",
-  "The act of violence and communication of spirit.": "거친 공격으로도 마음은 통하죠.",
-  "The ancient tradition of six pieces, all placed to serve the needs of one.": "오직 한 블록을 위해 나머지 여섯 블록을 놓는 오랜 전통.",
+  "The act of violence and communication of spirit.": "말은 안 통해도 쓰레기 줄은 통하죠.",
+  "The ancient tradition of six pieces, all placed to serve the needs of one.": "T 블록 하나를 모시고자 여섯 블록이 자리를 깔아 드리는 유구한 전통.",
+  "The ancient wisdom that lies behind a serpent's gaze.": "뱀의 눈빛에 깃든 태고의 지혜.",
   "The only constant in life is change.": "인생에서 유일하게 변하지 않는 건 변화 그 자체예요.",
   "The universe is yours.": "온 우주가 당신의 것이에요.",
   "The worst of all worlds.": "온 세상의 최악만 한데 모았어요.",
-  "Theoretically efficient can quickly become gloriously impractical.": "이론상 가장 효율적인 방법도 실전에서는 기막히게 쓸모없을 수 있어요.",
+  "Theoretically efficient can quickly become gloriously impractical.": "이론상으론 극한의 효율. 실전에선 극한의 고생.",
   "Times were different back then...": "그때는 지금과 달랐죠...",
   "To clear without waste is to express the highest form of gratitude.": "남김없이 지우는 것이야말로 최고의 감사 표현이죠.",
   "Tower Climber": "탑 등반가",
@@ -457,6 +464,7 @@ const TRANSLATIONS = {
   "highest BLITZ score obtained without performing any All Clears": "올 클리어 없이 기록한 블리츠 최고 점수",
   "highest BLITZ score obtained without using Hold": "홀드 없이 기록한 블리츠 최고 점수",
   "highest Back-to-Back chain reached in Quick Play": "빠른 플레이에서 달성한 최장 백투백 연쇄",
+  "highest Back-to-Back chain reached in Quick Play without any mods": "모드를 하나도 켜지 않고 빠른 플레이에서 달성한 최장 백투백 연쇄",
   "highest altitude to perform a successful revive at": "팀원 부활에 성공한 최고 고도",
   "highest amount of revivals performed in a single Duo run": "듀오 한 판에서 팀원을 부활시킨 최다 횟수",
   "highest floor discovered": "도달한 최고층",
@@ -480,8 +488,11 @@ const TRANSLATIONS = {
   "highest floor discovered with the \"Messier Garbage\" mod": "\"더 지저분한 쓰레기\" 모드로 도달한 최고층",
   "highest floor discovered with the \"No Hold\" mod": "\"홀드 없음\" 모드로 도달한 최고층",
   "highest floor discovered with the \"Volatile Garbage\" mod": "\"변덕스러운 쓰레기\" 모드로 도달한 최고층",
+  "highest floor discovered with the reversed \"Duo\" mod": "‘듀오’ 카드를 뒤집어 도달한 최고층",
+  "highest floor discovered without any mods": "모드를 하나도 켜지 않고 도달한 최고층",
   "highest total attack within the first 400 pieces placed while using the \"Expert Mode\" and \"Messier Garbage\" mods": "\"전문가 모드\"와 \"더 지저분한 쓰레기\"를 함께 켜고 처음 400개 블록으로 달성한 최대 누적 공격량",
   "largest room to rank first place in": "1위를 차지한 방의 최대 인원",
+  "largest spike sent (base attack, excluding margin time and Surge)": "한 번에 보낸 최대 기본 공격량 (시간에 따른 배율과 서지 제외)",
   "largest spike sent (excluding margin time)": "한 번에 보낸 최대 공격량 (유예 시간 제외)",
   "lines sent": "보낸 줄 수",
   "meters climbed": "총 등반 거리(m)",
@@ -1065,7 +1076,7 @@ const TRANSLATIONS = {
   "resubmitting…": "다시 제출하는 중…",
   "retry game": "게임 재시도",
   "retry on finesse fault": "피네스 실수 시 재시작",
-  "score doesn't matter here, just go for the world record!": "점수는 신경 쓰지 말고 세계 신기록에 도전하세요!",
+  "score doesn't matter here, just go for the world record!": "점수는 신경 쓰지 마세요. 그냥 세계 신기록만 세우면 돼요!",
   "sfx": "효과음",
   "stereo": "스테레오",
   "stride mode": "스트라이드 모드",
@@ -1108,7 +1119,6 @@ const TRANSLATIONS = {
   "FORMERLY ": "이전 닉네임 ",
   "FRIENDS": "친구",
   "FULL": "전체",
-  "GET READY FOR": "다음 대결을",
   "HERE SINCE THE BEGINNING": "처음부터 함께한 플레이어",
   "HOLDS": "홀드 횟수",
   "INTERFACE": "인터페이스",
@@ -1151,7 +1161,6 @@ const TRANSLATIONS = {
   "TETRA CHANNEL / LEADERBOARDS": "테트라 채널 / 리더보드",
   "TETRA CHANNEL / ME": "테트라 채널 / 나",
   "TETRA CHANNEL / PLAYERS": "테트라 채널 / 플레이어",
-  "THE NEXT BATTLE": "준비하세요",
   "TIE": "무승부",
   "TIME": "시간",
   "TRIPLES": "트리플",
@@ -1988,7 +1997,6 @@ const TRANSLATIONS = {
   "A fresh new version of TETR.IO Desktop is ready. Click here to update!": "TETR.IO 데스크톱 새 버전이 준비됐어요. 여기를 눌러 업데이트하세요!",
   "ALWAYS": "항상",
   "Abandon Match": "경기 포기하기",
-  "BAN!": "이용 정지!",
   "BANNED BY ANTI-CHEAT": "부정행위 방지 시스템이 이용을 정지했어요",
   "BANNED BY MODERATOR": "운영자가 이용을 정지했어요",
   "BLOCK": "차단",
@@ -2086,7 +2094,7 @@ const TRANSLATIONS = {
   "failed to check for updates. check your connection!": "업데이트를 확인하지 못했어요. 연결 상태를 확인하세요!",
   "flash taskbar icon": "작업 표시줄 아이콘 깜빡이기",
   "free-to-win": "결제 없이 승리할 수 있어요",
-  "if you have the feeling you're not supposed to be here, get out": "접근 권한이 없다면 이 화면에서 나가세요.",
+  "if you have the feeling you're not supposed to be here, get out": "‘어, 나 여기 있어도 되나?’ 싶으면 나가세요.",
   "install updates automatically if possible": "가능한 경우 업데이트 자동 설치",
   "it seems WEBGL is disabled in your browser. WEBGL is required for the game to render properly.": "브라우저에서 WebGL이 꺼져 있는 것 같아요. 게임 화면을 제대로 표시하려면 WebGL이 필요해요.",
   "joined your party": "파티에 참가했어요",
@@ -2189,7 +2197,7 @@ const TRANSLATIONS = {
   "Playing a custom game": "사용자 지정 게임 플레이 중",
   "Public Room": "공개 방",
   "REVIVES": "부활 횟수",
-  "SOME HABITS CAN'T BE BROKEN…": "어떤 습관은 고칠 수 없어요…",
+  "SOME HABITS CAN'T BE BROKEN…": "세 살 버릇 탑 꼭대기까지…",
   "Snowball Board": "눈덩이 보드",
   "THE END OF AN ERA.": "한 시대가 막을 내려요.",
   "THE EXILE": "추방자",
@@ -2250,11 +2258,52 @@ const TRANSLATIONS = {
   "world best": "세계 최고 기록",
   "you can no longer revive": "더 이상 부활할 수 없어요"
 };
+const CONTEXT_LABELS = {
+  "GET READY FOR": {
+    "#pair_intro_p1": "다음 대결을",
+    "#dialogs .oob_modal.patchnotes.wide_modal h2": "곧 시작합니다"
+  },
+  "HOLD": {
+    "#handling_irs_hold, #handling_ihs_hold": "누르고 있기",
+    "#list_request_scroller > .scroller_item[data-id=\"hold\"] > h1": "홀드 횟수"
+  },
+  "JOIN": {
+    "#entry_button, #return_button": "접속하기",
+    "#social_dm_button_snipe": "방 참가"
+  },
+  "NEXT": {
+    "#backtoroom": "방으로",
+    "#backtoleague": "리그로"
+  },
+  "OK": {
+    "[id^=\"dirtyflag_\"]": "정상"
+  },
+  "REMOVE": {
+    "[id^=\"account_connection_\"][id$=\"_remove\"]": "연동 해제"
+  },
+  "RESET": {
+    "#handling_reset": "기본값 복원",
+    "#reset_step2_button": "재설정",
+    "#zen_destroy": "진행 초기화"
+  },
+  "THE NEXT BATTLE": {
+    "#pair_intro_p2": "준비하세요"
+  },
+  "UNRANKED": {
+    "#enter_matchmaking p": "랭크 미반영"
+  },
+  "delete your account": {
+    "#deletion_step1_form > h1, #deletion_step2_form > h1": "계정 삭제"
+  },
+  "reset": {
+    "#zenith_deck_reset": "모두 해제"
+  }
+};
 const TOOLTIPS = {
   "A WASD-based layout, that sets piece movement to the left hand and rotation to the right.": "WASD 기반 키 배치로, 왼손으로 블록을 움직이고 오른손으로 회전해요.",
   "A static layer of cheese is added onto your board.": "보드에 일정한 높이로 치즈 층을 유지해요.",
   "A timer shows up.": "타이머를 표시해요.",
-  "ALL THE EFFECTS. Use on high-end computers.": "모든 효과를 켜요! 고사양 컴퓨터에 추천해요.",
+  "ALL THE EFFECTS. Use on high-end computers.": "효과란 효과는 다 켜요! 고사양 컴퓨터에 추천해요.",
   "Add +1 to special clears (Quads and (All-)Spins) that clear garbage.": "쿼드나 스핀(올 스핀 포함)으로 쓰레기 줄을 지우면 공격력이 1 늘어나요.",
   "Add as friend": "친구 추가",
   "Add your own personal spin to TETR.IO": "내 취향에 맞게 TETR.IO를 꾸며 보세요.",
@@ -2340,7 +2389,7 @@ const TOOLTIPS = {
   "Duo": "듀오",
   "Enable two-factor authentication.": "이중 인증을 켜요.",
   "Engaging, medium level gravity that increases throughout the level.": "중간 세기의 중력으로 시작하고 레벨이 진행되면서 중력이 강해져요.",
-  "Everything is a spin because YEAH WHY NOT (O-spin SUPPORTED!).": "뭐든 스핀으로 쳐 줘요. 안 될 게 뭐 있나요? O-스핀도 돼요!",
+  "Everything is a spin because YEAH WHY NOT (O-spin SUPPORTED!).": "뭐든 스핀으로 쳐 줘요. 네모도요? 그럼요, O-스핀도 되죠!",
   "Exit replay after end": "재생이 끝나면 리플레이 닫기",
   "Expert Mode": "전문가 모드",
   "Fast gravity that increases throughout the level.": "처음부터 블록이 빠르게 떨어지고 레벨이 진행되면서 중력이 더 강해져요.",
@@ -2394,13 +2443,13 @@ const TOOLTIPS = {
   "If enabled, chat will be hidden when ingame.": "게임 중에는 채팅을 숨겨요.",
   "If enabled, colors the shadow piece.": "그림자에 블록의 색을 입혀요.",
   "If enabled, do not disable HOLD after using it.": "홀드를 사용한 직후에도 다시 홀드할 수 있어요.",
-  "If enabled, do not show the background when in menus. This will majorly improve performance in menus, but you will no longer see the background.": "메뉴에서 배경을 숨겨 메뉴 성능을 크게 높여요.",
+  "If enabled, do not show the background when in menus. This will majorly improve performance in menus, but you will no longer see the background.": "메뉴 배경을 숨기면 메뉴가 훨씬 빨라져요. 대신 배경이… 네, 안 보여요.",
   "If enabled, don't show as much precision on in-game counters. Speeds up the game significantly.": "게임 중 카운터의 표시 정밀도를 낮춰 게임 속도를 크게 높여요.",
   "If enabled, fill a fire meter when doing well, illuminating boards that have a lot of fire.": "좋은 플레이를 이어 가면 파이어 미터가 차올라요. 미터가 많이 찬 보드는 밝게 빛나요.",
   "If enabled, makes the board red and play a warning sound when you're in danger.": "위험해지면 보드가 빨갛게 변하고 경고음이 울려요.",
   "If enabled, most/all third-party ads will not show.": "외부 광고를 대부분 또는 전부 숨겨요.",
   "If enabled, network warning icons will not be shown.": "네트워크 경고 아이콘을 숨겨요.",
-  "If enabled, no audio will ever play. This will speed up the game, with a rather obvious drawback.": "모든 소리를 꺼서 게임 성능을 높여요.",
+  "If enabled, no audio will ever play. This will speed up the game, with a rather obvious drawback.": "모든 소리를 꺼서 게임 성능을 높여요. 단점이요? 들려드릴 수가 없네요.",
   "If enabled, notification sounds always play at full volume.": "알림음은 항상 최대 볼륨으로 재생해요.",
   "If enabled, other players will not be shown live in Quick Play unless you spectate them manually.": "빠른 플레이에서는 직접 관전하는 경우에만 다른 플레이어의 보드를 실시간으로 보여 줘요.",
   "If enabled, prioritize power saving over performance.": "성능보다 전력 절약을 우선해요.",
@@ -2582,7 +2631,7 @@ const TOOLTIPS = {
   "TETR.IO Sysop": "TETR.IO 시스템 운영자",
   "TETR.IO's combo multiplier.": "TETR.IO의 콤보 배율을 적용해요.",
   "TETRA LEAGUE rank": "테트라 리그 랭크",
-  "Targets people at random, with no logic to it.": "공격 대상을 무작위로 정해요.",
+  "Targets people at random, with no logic to it.": "공격 대상을 무작위로 골라요. 왜 하필 그 사람이냐고요? 저희도 몰라요.",
   "Targets the person who most recently sent you garbage, or a random person if you have not received any (or the target is KO)": "나에게 마지막으로 쓰레기 줄을 보낸 플레이어를 공격해요. 아직 받은 적이 없거나 상대가 KO되면 무작위로 정해요.",
   "Tends to target those who have received the least garbage this round.": "이번 라운드에서 쓰레기 줄을 가장 적게 받은 플레이어를 우선 공격해요.",
   "Tends to target those who have the tallest stack at the moment.": "현재 블록을 가장 높이 쌓은 플레이어를 우선 공격해요.",
@@ -2710,7 +2759,7 @@ const TOOLTIPS = {
   "Your raw rating in the Glicko-2 system. Higher is better.": "Glicko-2 방식으로 계산한 원점수예요. 높을수록 좋아요.",
   "select to enable accessibility for this content": "선택하면 이 콘텐츠의 접근성 기능이 켜져요."
 };
-const fontFace = "/* 한글 글리프만 추가하므로 영문과 특수 기호는 기존 글꼴로 표시됩니다. */\n@font-face {\n    font-family: HUN;\n    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/menu-ko.woff2') format('woff2');\n    unicode-range: U+3131-318E, U+AC00-D7A3;\n    font-display: swap;\n}\n@font-face {\n    font-family: StackChatKR;\n    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/chat-ko.woff2') format('woff2');\n    unicode-range: U+3131-318E, U+AC00-D7A3;\n    font-display: swap;\n}\n.chat_message, .notification.snotifydm p,\n#chat_input, #league_chat_input, #ingame_chat_input, #social_dm_input {\n    font-family: PFW, StackChatKR, sans-serif;\n}\n\n/* 클라이언트 경고의 표시 조건과 10초 타이머는 게임에 맡깁니다. */\n#sigliatrip_idiot_message, #performancemeter #performancemeter_sigliatrip,\n#config_account_supporter_bar {\n    font-family: C, HUN, sans-serif;\n    word-break: keep-all;\n    overflow-wrap: anywhere;\n}\n.resultslike .replayid::before { content: '리플레이 ID:'; }\n.player_count.room_count::before {\n    content: '방';\n    margin-right: .2em;\n    font-size: .6em;\n    color: #fffA;\n}\n.player_count.room_count::after, .player_count.room_count.singular::after { content: '개'; }\n.player_count.zen_count::before { content: '레벨'; }\n.tetra_topbutton.tb_unfriendbutton.tb_unfriending:hover::before { content: '다시 클릭해 확인'; }\n#deletion_spanner::before, #deletion_spanner::after { content: '삭제'; }\n#chatreplay_zenith.sent::after { content: '전송 완료!'; }\n.rc_switch_knob::before { content: '끔'; }\ninput:checked + .rc_switch_knob::before { content: '켬'; }\nbody.banstatus_silence :is(.scroller_block, .scroller_item).block_silenced::after { content: '채팅 이용 제한 중'; }\nbody.banstatus_restrict :is(.scroller_block, .scroller_item).block_restricted::after { content: '이용 제한 중'; }\nbody:is(.inpair, .matchmaking) :is(.scroller_block, .scroller_item).block_mm::after { content: '상대를 찾는 중'; }\nbody.offline :is(.scroller_block, .scroller_item).block_offline::after { content: '오프라인 상태'; }\nbody.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 계정'; }\n#zenith_deck_reversename .zsrnc > span,\n#zenith_deck_tryhold_new .zdtry_n { white-space: pre; }\n#zenith_deck_reversename .zsrnc:has(> span:empty) { margin: 0; }\n#zenith_deck_reversename:has(.zsrnc > span:empty) .zsrnsp,\n#zenith_deck_tryhold_new:has(.zdtry_n:empty) .zdtry_n_sp { width: 0; }\n.i18n_mono, .config_input, .scroller_input, .oob_modal input.mono_input,\n.oob_modal textarea, .oob_modal .quickjoin span, .resultslike .replayid,\n.room_config_item.mono, .radianceinfo_root {\n    font-family: PFW, StackChatKR, sans-serif;\n}\n";
+const fontFace = "/* 한글 글리프만 추가하므로 영문과 특수 기호는 기존 글꼴로 표시됩니다. */\n@font-face {\n    font-family: HUN;\n    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/menu-ko.woff2') format('woff2');\n    unicode-range: U+3131-318E, U+AC00-D7A3;\n    font-display: swap;\n}\n@font-face {\n    font-family: StackChatKR;\n    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/chat-ko.woff2') format('woff2');\n    unicode-range: U+3131-318E, U+AC00-D7A3;\n    font-display: swap;\n}\n.chat_message, .notification.snotifydm p,\n#chat_input, #league_chat_input, #ingame_chat_input, #social_dm_input {\n    font-family: PFW, StackChatKR, sans-serif;\n}\n\n/* 클라이언트 경고의 표시 조건과 10초 타이머는 게임에 맡깁니다. */\n#sigliatrip_idiot_message, #performancemeter #performancemeter_sigliatrip,\n#config_account_supporter_bar {\n    font-family: C, HUN, sans-serif;\n    word-break: keep-all;\n    overflow-wrap: anywhere;\n}\n.resultslike .replayid::before { content: '리플레이 ID:'; }\n.player_count.room_count::before {\n    content: '방';\n    margin-right: .2em;\n    font-size: .6em;\n    color: #fffA;\n}\n.player_count.room_count::after, .player_count.room_count.singular::after { content: '개'; }\n.player_count.zen_count::before { content: '레벨'; }\n.tetra_topbutton.tb_unfriendbutton.tb_unfriending:hover::before { content: '다시 클릭해 확인'; }\n#deletion_spanner::before, #deletion_spanner::after { content: '삭제'; }\n#chatreplay_zenith.sent::after { content: '전송 완료!'; }\n.rc_switch_knob::before { content: '끔'; }\ninput:checked + .rc_switch_knob::before { content: '켬'; }\nbody.banstatus_silence :is(.scroller_block, .scroller_item).block_silenced::after { content: '채팅 이용 제한 중'; }\nbody.banstatus_restrict :is(.scroller_block, .scroller_item).block_restricted::after { content: '이용 제한 중'; }\nbody:is(.inpair, .matchmaking) :is(.scroller_block, .scroller_item).block_mm::after { content: '상대를 찾는 중'; }\nbody.offline :is(.scroller_block, .scroller_item).block_offline::after { content: '오프라인 상태'; }\nbody.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 계정'; }\n/* 고정 폭 버튼에서 한글이 두 줄로 꺾이지 않도록 글자 폭만큼 확보합니다. */\n#zenith_deck_reset { min-width: max-content; padding-inline: .3em; }\n#zenith_deck_reversename .zsrnc > span,\n#zenith_deck_tryhold_new .zdtry_n { white-space: pre; }\n#zenith_deck_reversename .zsrnc:has(> span:empty) { margin: 0; }\n#zenith_deck_reversename:has(.zsrnc > span:empty) .zsrnsp,\n#zenith_deck_tryhold_new:has(.zdtry_n:empty) .zdtry_n_sp { width: 0; }\n.i18n_mono, .config_input, .scroller_input, .oob_modal input.mono_input,\n.oob_modal textarea, .oob_modal .quickjoin span, .resultslike .replayid,\n.room_config_item.mono, .radianceinfo_root {\n    font-family: PFW, StackChatKR, sans-serif;\n}\n";
 // {{0}}, {{1}} 등은 원래 순서대로 번호를 붙인 자식 요소입니다.
 // 원문 전체가 일치하는 경우에만 적용하고, 링크나 이름을 HTML로 다시 파싱하지 않습니다.
 const SELECTOR_TRANSLATIONS = [
@@ -2796,6 +2845,8 @@ const SOUND_LABELS = {
 };
 
 const TEXT_RULES = [
+    ['#notifications .notification > p, #notifications > div > p', /^the sound effects could not be loaded due to an error: (.+)$/,
+        (_, reason) => reason === 'failed to fetch' ? '효과음 파일을 내려받지 못했어요.' : '효과음을 불러오지 못했어요. (' + reason + ')'],
     ['#about_line', /^BY\s+$/, '제작 '],
     ['.credit_title', /^ALUMNI$/, '이전 참여자'],
     // 실제 프리셋 ID는 설정값으로 쓰이므로 직접 수정했을 때의 표시만 번역합니다.
@@ -2822,7 +2873,6 @@ const TEXT_RULES = [
         '최근에 이미 $1 님을 신고했어요. 같은 사용자의 신고는 한 건으로 처리하니 중요한 정보를 추가할 때만 다시 신고해 주세요. 신고 기능을 악용하면 이용이 제한될 수 있어요.'],
     ['[id^="account_connection_"][id$="_link"]', /^LINK$/, '연동'],
     ['#version_line', /^version (.+) \(press F8 for more info\)$/, '버전 $1 (F8로 자세히 보기)'],
-    ['[id^="dirtyflag_"]', /^OK$/, '정상'],
     ['#dirtyflag_gfx, #dirtyflag_gl, #dirtyflag_client', /^DIRTY( \([^)]+\))?$/, '재시작 필요$1'],
     ['#dirtyflag_net', /^RIBBON'D$/, '재연결됨'],
     ['#dirtyflag_net', /^BAD$/, '연결 불안정'],
@@ -2909,11 +2959,28 @@ style.id = 'tetrio-korean-patch';
 style.textContent = fontFace;
 (document.head || document.documentElement).appendChild(style);
 
+// 곡명과 아티스트는 원제, 사용자 추가 곡까지 그대로 둡니다.
+// 다른 설정에도 쓰이는 선택 목록은 무작위 재생 항목으로 음악 목록만 구분합니다.
+const musicModes = ['RANDOM', 'RANDOMcalm', 'RANDOMbattle'];
+const exceptMusicModes = attr => musicModes.map(mode => `:not([${attr}="${mode}"])`).join('');
+const MEDIA_CONTENT = [
+    '#now_playing', '#now_playing_jp', '#bgmtweak .bgmtweak_header[data-id]',
+    '.music_picker[data-song]' + exceptMusicModes('data-song'),
+    '#list_request_scroller:has(> [data-id="RANDOMbattle"]) > .scroller_item[data-id]' + exceptMusicModes('data-id'),
+    '#soundtest_currentsound', '[id^="soundtest_currentsong"]', '#soundtest_searchquery', '#soundtest_searchitems',
+    // 크레딧에서 이름 링크 옆의 .jp_kana는 번역할 역할 설명입니다.
+    '.credit_owner > .flex-item:has(> .jp_kana:only-child)', '.tetra_live_item',
+].join(', ');
+
 // 채팅, 닉네임, 방 이름은 메뉴 문구와 같아도 번역하지 않습니다.
 // 텍스트 노드만 나중에 삽입되거나 수정된 경우에도 조상까지 확인합니다.
 const USER_CONTENT = [
     'script', 'style', 'noscript', 'textarea', '[contenteditable=true]',
-    '.quickjoin > span', '#soundtest_searchquery', '#soundtest_currentsong_name', '#soundtest_currentsong_artist',
+    // 설정 선택 후 이 요소의 innerHTML을 그대로 서버에 보냅니다.
+    '.room_config_spinner:not(.music_picker)',
+    // 복사할 제재 ID에는 BAN! 접두어도 포함됩니다.
+    '.modal_also > span[style*="user-select: all"]',
+    MEDIA_CONTENT, '.quickjoin > span',
     '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed))',
     '.banreason .context', '.tetra_pop[data-username]',
     '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span',
@@ -2923,7 +2990,7 @@ const USER_CONTENT = [
     '#me_username', '#tetra_me_username', '.scroller_player > h1', '.record_owner',
     '.social_relationship > h1 > span', '#social_dm_username', '#registeralt_username',
     '#room_listing_name', '.room_listing_name', '#room_content_name', '.room_listing_id',
-    '.credit_tm', '.tetra_live_item', '.leagueplayer_name',
+    '.credit_tm', '.leagueplayer_name',
 ].join(', ');
 
 function lookup(dict, value) {
@@ -2932,6 +2999,16 @@ function lookup(dict, value) {
     const trimmed = key.trim();
     if (!trimmed || !Object.hasOwn(dict, trimmed)) return value;
     return value.replace(/\S[\s\S]*\S|\S/, () => dict[trimmed]);
+}
+
+function translateLabel(parent, source) {
+    const key = source.replaceAll('\u00a0', ' ').trim();
+    if (Object.hasOwn(CONTEXT_LABELS, key)) {
+        for (const [selector, label] of Object.entries(CONTEXT_LABELS[key])) {
+            if (parent.matches(selector)) return source.replace(/\S[\s\S]*\S|\S/, () => label);
+        }
+    }
+    return lookup(TRANSLATIONS, source);
 }
 
 const countryNames = new Intl.DisplayNames(['ko'], { type: 'region', fallback: 'none' });
@@ -2945,6 +3022,7 @@ function translateAttributes(element) {
     for (const name of attributes) {
         const value = element.getAttribute(name);
         if (!value) continue;
+        if ((name === 'title' || name === 'data-title') && element.closest(MEDIA_CONTENT)) continue;
         let result = lookup(name === 'title' ? TOOLTIPS : TRANSLATIONS, value);
         if (name === 'title' && element.matches('.leveltag')) {
             result = result.replace(/^(\d+)% towards next level$/, '다음 레벨까지 $1% 진행');
@@ -2964,7 +3042,7 @@ function translateText(node) {
     const parent = node.parentElement;
     // 시계나 점수처럼 매 프레임 바뀌는 숫자와 이미 번역된 한글은 건너뜁니다.
     if (!parent || !/[a-zA-Z?]/.test(node.data) || parent.closest(USER_CONTENT)) return;
-    let value = lookup(TRANSLATIONS, node.data);
+    let value = translateLabel(parent, node.data);
     if (parent.matches('#ttsdtc_dialog p > b')) {
         value = node.data.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:st|nd|rd|th)$/,
             (_, month, day) => (1 + 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3) + '월 ' + day + '일');

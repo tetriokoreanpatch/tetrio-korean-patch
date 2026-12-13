@@ -1,0 +1,41 @@
+{
+  "GET READY FOR": {
+    "#pair_intro_p1": "다음 대결을",
+    "#dialogs .oob_modal.patchnotes.wide_modal h2": "곧 시작합니다"
+  },
+  "HOLD": {
+    "#handling_irs_hold, #handling_ihs_hold": "누르고 있기",
+    "#list_request_scroller > .scroller_item[data-id=\"hold\"] > h1": "홀드 횟수"
+  },
+  "JOIN": {
+    "#entry_button, #return_button": "접속하기",
+    "#social_dm_button_snipe": "방 참가"
+  },
+  "NEXT": {
+    "#backtoroom": "방으로",
+    "#backtoleague": "리그로"
+  },
+  "OK": {
+    "[id^=\"dirtyflag_\"]": "정상"
+  },
+  "REMOVE": {
+    "[id^=\"account_connection_\"][id$=\"_remove\"]": "연동 해제"
+  },
+  "RESET": {
+    "#handling_reset": "기본값 복원",
+    "#reset_step2_button": "재설정",
+    "#zen_destroy": "진행 초기화"
+  },
+  "THE NEXT BATTLE": {
+    "#pair_intro_p2": "준비하세요"
+  },
+  "UNRANKED": {
+    "#enter_matchmaking p": "랭크 미반영"
+  },
+  "delete your account": {
+    "#deletion_step1_form > h1, #deletion_step2_form > h1": "계정 삭제"
+  },
+  "reset": {
+    "#zenith_deck_reset": "모두 해제"
+  }
+}

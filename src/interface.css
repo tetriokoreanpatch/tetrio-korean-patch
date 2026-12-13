@@ -42,6 +42,8 @@ body.banstatus_restrict :is(.scroller_block, .scroller_item).block_restricted::a
 body:is(.inpair, .matchmaking) :is(.scroller_block, .scroller_item).block_mm::after { content: '상대를 찾는 중'; }
 body.offline :is(.scroller_block, .scroller_item).block_offline::after { content: '오프라인 상태'; }
 body.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 계정'; }
+/* 고정 폭 버튼에서 한글이 두 줄로 꺾이지 않도록 글자 폭만큼 확보합니다. */
+#zenith_deck_reset { min-width: max-content; padding-inline: .3em; }
 #zenith_deck_reversename .zsrnc > span,
 #zenith_deck_tryhold_new .zdtry_n { white-space: pre; }
 #zenith_deck_reversename .zsrnc:has(> span:empty) { margin: 0; }
