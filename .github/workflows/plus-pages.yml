@@ -33,7 +33,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           node scripts/build-ui.mjs
           node --test tests/plus-*.test.mjs
-      - name: Verify official Desktop v11 release and build both recipes
+      - name: Verify Desktop v11 installation and build the update recipe
         id: release
         run: |
           node scripts/plus-upstream.mjs dist/upstream
@@ -42,6 +42,8 @@ jobs:
           cp translate.js tetrioplus.js dist/site/
           cp plus/catalog-v1.json dist/site/plus/
           node scripts/publish-plus.mjs dist/upstream dist/site
+          test ! -e dist/site/plus/index.html
+          test ! -e dist/site/scripts/plus-offline.html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.release.outputs.publish == 'yes'
         with:
@@ -81,7 +83,6 @@ jobs:
           assert.equal(m.desktop, 11);
           assert.equal(m.upstream.desktop, 11);
           assert.equal(m.sequence, Number(process.env.GITHUB_RUN_ID));
-          assert.equal(sha(readFileSync(dir + 'index.html')), m.installerHash);
           for (const [hash, size, ext] of [
             [m.patch.hash, m.patch.size, '.bin'],
             [m.upstream.recipeHash, m.upstream.recipeSize, '.json'],

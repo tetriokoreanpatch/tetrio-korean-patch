@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Chrome | [Chrome 웹 스토어](https://chromewebstore.google.com/detail/tetrio-%ED%95%9C%EA%B5%AD%EC%96%B4-%ED%8C%A8%EC%B9%98/nfaleldbahlmkaodadcjnklomgeefklc) | 1.2.0 · Chrome 111 이상 |
 | Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tetr-io-한국어-패치/) | 1.5.0 · Firefox 121 이상 |
-| TETR.IO PLUS | [데스크톱 v11 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/) | 1.5.0 · PLUS 자동 업데이트 |
+| TETR.IO PLUS | [app.asar](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/latest/download/app.asar) | 1.5.0 · PLUS 자동 업데이트 |
 
 **브라우저**에서는 스토어에서 설치한 뒤 [TETR.IO](https://tetr.io/) 탭을 새로고침하세요. 스토어 심사가 끝나기 전에는 이전 버전이 표시될 수 있습니다. 같은 브라우저에 여러 패치를 설치했다면 하나만 켜 두세요.
 
@@ -18,10 +18,9 @@
 
 **v10에는 [이전 버전 1.2.2](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/tag/1.2.2)를 사용하세요.** v10용과 v11용은 호환되지 않습니다.
 
-1. [한국어 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/)의 **GitLab에서 PLUS 원본 받기**를 누르고, 표시된 버전의 데스크톱 v11용 `.asar.zip`을 받아 압축을 풉니다.
-2. 패치 도구에서 압축을 푼 PLUS 원본 `app.asar`를 선택하고 검증이 끝나면 새 파일을 저장합니다. 원본과 결과 파일의 SHA-256을 브라우저 안에서 확인합니다. 파일은 서버에 전송되지 않습니다.
-3. TETR.IO를 완전히 종료하고 설치 폴더의 기존 `app.asar`를 다른 곳에 백업합니다.
-4. 저장한 파일의 이름을 `app.asar`로 맞추고 아래 경로의 파일을 교체한 뒤 앱을 실행합니다. 문제가 생기면 앱을 종료하고 백업한 파일로 복원하세요.
+1. [최신 릴리스](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/latest)의 Assets에서 `app.asar`를 받습니다.
+2. TETR.IO를 완전히 종료하고 아래 경로의 기존 `app.asar`를 다른 폴더에 백업합니다.
+3. 내려받은 `app.asar`로 교체한 뒤 TETR.IO를 실행합니다.
 
 | 운영체제 | 기본 위치 |
 | --- | --- |
@@ -76,14 +75,6 @@ npm run build:plus -- /path/to/app.asar
 ```
 
 빌드 도구는 입력 파일의 SHA-256과 내부 구조를 확인하고 한국어 패치를 포함한 `dist/plus/app.asar`를 새로 만듭니다. 원본은 그대로 유지됩니다.
-
-### 배포용 패치 도구 생성
-
-위에서 빌드한 결과와 원본을 대조해 패치에 필요한 변경분만 HTML에 넣습니다. 저장소의 `plus/index.html`은 0.28.5 기준 오프라인 설치본입니다. Pages에서는 배포할 때 해당 시점의 호환 버전으로 다시 생성합니다.
-
-```sh
-node scripts/build-plus-offline.mjs /path/to/app.asar dist/plus/app.asar plus/index.html
-```
 
 ## 번역 수정과 검토
 

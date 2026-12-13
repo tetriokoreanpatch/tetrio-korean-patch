@@ -6,11 +6,12 @@ import { dirname, resolve } from 'node:path';
 import { getRawHeader } from '@electron/asar';
 import { plusPlan, protectOutput, spliceFor } from './build-plus.mjs';
 
-const [input, reference, target, metadata] = process.argv.slice(2);
-if (!target || process.argv.length > 6 || !/\.(html|json)$/.test(target)) {
-    throw Error('사용법: node scripts/build-plus-offline.mjs <원본.asar> <검증된.asar> <출력.html|오버레이.json> [upstream.json]');
+// Always verify the complete archive. Only the updater needs a JSON recipe.
+const [input, reference, metadata, target] = process.argv.slice(2);
+if (!metadata || process.argv.length > 6 || (target !== undefined && !target.endsWith('.json'))) {
+    throw Error('사용법: node scripts/plus-recipe.mjs <원본.asar> <검증할.asar> <upstream.json> [오버레이.json]');
 }
-const overlay = target.endsWith('.json');
+const overlay = target !== undefined;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function entries(path, bytes) {
@@ -37,7 +38,7 @@ function entries(path, bytes) {
     return { files, links, directory: bytes.subarray(0, offset) };
 }
 
-await protectOutput(target, [input, reference, metadata]);
+if (overlay) await protectOutput(target, [input, reference, metadata]);
 const { release, additions, changes } = await plusPlan(input, metadata, overlay);
 const original = await readFile(input);
 assert.equal(sha(original), release.asarHash);
@@ -82,15 +83,10 @@ for (const [name, { start, data, executable }] of [...result.files].sort((a, b) 
 assert.equal(cursor, patched.length);
 const check = Buffer.concat(parts.map(p => Array.isArray(p)
     ? original.subarray(p[0], p[0] + p[1]) : Buffer.from(p, 'base64')));
-assert.ok(check.equals(patched), '오프라인 패치 재구성에 실패했습니다.');
-const recipe = { originalHash: release.asarHash, size: original.length, resultHash: sha(patched), parts };
-let output = JSON.stringify(recipe);
-if (!overlay) {
-    const page = await readFile(new URL('./plus-offline.html', import.meta.url), 'utf8');
-    assert.equal(page.split('@@RECIPE@@').length, 2);
-    assert.ok(page.includes('@@VERSION@@'));
-    output = page.replaceAll('@@VERSION@@', release.version).replace('@@RECIPE@@', () => output);
+assert.ok(check.equals(patched), 'PLUS 파일 재구성에 실패했습니다.');
+if (overlay) {
+    const recipe = { originalHash: release.asarHash, size: original.length, resultHash: sha(patched), parts };
+    await mkdir(dirname(resolve(target)), { recursive: true });
+    await writeFile(target, JSON.stringify(recipe));
 }
-await mkdir(dirname(resolve(target)), { recursive: true });
-await writeFile(target, output);
-console.log(target, 'SHA-256', recipe.resultHash);
+console.log(reference, 'SHA-256', sha(patched));

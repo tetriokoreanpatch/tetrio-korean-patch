@@ -1,5 +1,4 @@
-// Build outside the signing job. No installer ever contains a signing secret,
-// a complete upstream ASAR or the GitLab ZIP.
+// GitHub Releases hosts app.asar. Pages serves signed updates to installed clients.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -27,16 +26,15 @@ try {
     const installer = join(work, 'installer.asar');
     const overlay = join(work, 'overlay.asar');
     const recipePath = join(work, 'overlay.json');
-    const page = join(dir, 'index.html');
     await mkdir(v2, { recursive: true });
     run('build-plus.mjs', source, installer, metadata);
-    run('build-plus-offline.mjs', source, installer, page, metadata);
+    run('plus-recipe.mjs', source, installer, metadata);
     assert.ok(extractFile(installer, 'korean-default.bin').equals(patch));
     const config = JSON.parse(extractFile(installer, 'korean-release.json'));
     assert.equal(config.sequence, sequence);
     assert.equal(config.publicKey, await readFile(join(dir, 'public-key.pem'), 'utf8'));
     run('build-plus.mjs', source, overlay, metadata, '--overlay');
-    run('build-plus-offline.mjs', source, overlay, recipePath, metadata);
+    run('plus-recipe.mjs', source, overlay, metadata, recipePath);
     const recipe = await readFile(recipePath);
     const result = await readFile(overlay);
     Object.assign(upstream, {
@@ -49,13 +47,13 @@ try {
     const manifest = {
         schema: 2, desktop: 11, sequence,
         patch: { hash: sha(patch), size: patch.length }, upstream,
-        installerHash: sha(await readFile(page)), commit: process.env.GITHUB_SHA,
+        commit: process.env.GITHUB_SHA,
     };
     await writeFile(join(v2, manifest.patch.hash + '.bin'), patch);
     await writeFile(join(v2, upstream.recipeHash + '.json'), recipe);
     await writeFile(join(v2, 'payload.json'), JSON.stringify(manifest));
     console.log('PLUS', upstream.version, 'patch SHA-256', manifest.patch.hash);
-    // Don't invalidate the installer and client caches on every scheduled poll.
+    // Don't invalidate client caches on every scheduled poll.
     let publish = true;
     if (process.env.GITHUB_EVENT_NAME === 'schedule') {
         const res = await fetch('https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/v2/manifest.json', {

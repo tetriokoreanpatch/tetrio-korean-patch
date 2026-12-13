@@ -50,7 +50,7 @@ export async function plusPlan(input, metadata, overlay) {
 }
 
 // Compare the whole anchor once, then replace only its differing bytes. The
-// offline recipe can copy every common prefix and suffix from the user's ASAR.
+// update recipe can reuse common prefixes and suffixes from the upstream ASAR.
 export function spliceFor(data, [before, after]) {
     const anchor = Buffer.from(before);
     const replacement = Buffer.from(after);
