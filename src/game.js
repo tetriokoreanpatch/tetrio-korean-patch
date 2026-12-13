@@ -125,7 +125,7 @@ function translateGame(src) {
     src = src.replace(/(\.topText\.text\s*=\s*)`floor (\$\{[\w$]+\s*\+\s*1})`/g, '$1`$2층`');
     src = src.replace(/(\.fx\("timeleft"\)\.create\(`)\\fc3FLOOR \\fc9(\$\{([\w$]+)})\\f3(?=\\n\\n\$\{[\w$]+\[\3\]}`\))/g,
         '$1\\fc9$2\\fc4층\\f3');
-    src = src.replace(/(\._ticker\.text\s*=\s*`\$\{[\w$]+} \\fc3)PLAYING NOW`/g, '$1명 플레이 중`');
+    src = src.replace(/(\._ticker\.text\s*=\s*`\$\{[\w$]+}) (\\fc3)PLAYING NOW`/g, '$1$2명 플레이 중`');
     src = src.replace(/(\.fx\("(?:countdown_stride|duorevive|clutch)"\)\.create\(|(?<![\w$.])create\(|\.shout\.text=)"([^"\\]+)"/g, effect);
     src = src.replace(/(\bnew [\w$]+\.Text\()"(BLIGHTED|HYPERSPEED!!!)"(?=,\{font:[\w$]+\.get\("hun"\))/g, effect);
     src = src.replace(/(\.fx\("timeleft"\)\.create|(?<![\w$.])create)\("(\d+)\\f3S LEFT"\)/g, '$1("$2\\f3초 남았습니다")');

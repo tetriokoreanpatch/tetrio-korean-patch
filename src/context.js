@@ -9,14 +9,60 @@ const SOUND_LABELS = {
     'Dyn Layers': '동적 레이어', 'Same Layers': '동일한 레이어',
 };
 
+// 수치, 시간, 닉네임을 캡처하고 같은 단어가 쓰인 다른 화면에는 적용하지 않습니다.
+function modNotice(_, action, quoted) {
+    const names = quoted.slice(1, -1).split('", "').map(key => {
+        const title = key.replace(/[A-Z]+/g, word => word[0] + word.slice(1).toLowerCase());
+        return TRANSLATIONS[key] ?? TRANSLATIONS[title] ?? key;
+    });
+    const mods = names.map(name => '“' + name + '”').join(', ');
+    return mods + (action === 'unlocked' ? ' 모드를 잠금 해제했어요!' : ' 모드를 마스터했어요!');
+}
+
 const TEXT_RULES = [
+    ['#ban_header', /^YOU HAVE BEEN RESTRICTED$/, '이용이 제한됐어요'],
+    ['#notifications .notification > p', /^you've (unlocked|mastered) the ("[^"]+"(?:, "[^"]+")*) mods?!$/, modNotice],
+    ['#notifications .notification > p', /^the sound effects could not be hotswapped due to an error: (.+)$/, '효과음을 바꾸지 못했어요. ($1)'],
+    ['#mm_avgtime_time > span', /^SECOND$/, '초'],
+    ['.playerresult .record_result > span', /^POINTS?$/, '점'],
+    ['#replaytools_seekbar_tip .seekbar_tip_issue', /^ finesse pieces?$/, '개 블록에서 피네스 실수'],
+    ['.achievement_info_rank', /^of ([\d,.-]+)$/, '목표 $1'],
+    ['.achievement_info_rank', /^top ([\d.]+)% \(#([\d,]+)\) $/, '상위 $1% (#$2) '],
+    ['.achievement_info_rank', /^(?:you're )?the very best! \(#1\) $/, '최고예요! (#1) '],
+    ['.achlb_time', /^together with $/, '함께 플레이한 친구 · '],
+    ['.record_ts', /^([\d.]+)% TOWARDS NEXT LEVEL$/, '다음 레벨까지 $1% 진행'],
+    ['.record_ts', /^ achievements?$/, '개 업적'],
+    ['.record_extra', /^ pieces - $/, '개 블록 - '],
+    ['.record_extra', /^ KO(?:'s)? - avg\. speed $/, ' KO - 평균 속도 '],
+    ['.record_extra', /^, peak $/, ', 최고 속도 '],
+    ['.chat_embed_stats', /^ ko(?:'s)? - $/, ' KO - '],
+    ['.tetra_news_ts', /^(.+) ago$/, (_, elapsed) => elapsed === '방금' ? elapsed : elapsed + ' 전'],
+    ['.tetra_news_item', /^ reached #([\d,]+) in (.+) with (a time of|a score of|an altitude of) $/,
+        (_, rank, mode, metric) => ' 님이 ' + lookup(TRANSLATIONS, mode) + '에서 ' + rank + '위 달성 • ' + lookup(TRANSLATIONS, metric + ' ')],
+    ['.supporter_modal center > p > b:only-child', /^ALL (\d+) LUCKY PLAYERS$/, '행운의 플레이어 $1명 모두'],
+    ['.supporter_modal .supporter_bumper',
+        /^ much for (gifting Supporter|supporting) — (their benefits should be applied instantly|your benefits should be applied instantly|your tag has been extended)\. With your support, I can keep developing TETR\.IO as we both love it\. (You're awesome!|Stay awesome!)$/,
+        (_, action, benefit, end) => ' 고마워요'
+            + ' — ' + (benefit === 'your tag has been extended' ? '서포터 기간을 연장했어요.' :
+                benefit.startsWith('their') ? '선물 받은 분에게 바로 혜택이 적용돼요.' : '바로 혜택이 적용돼요.')
+            + ' 덕분에 우리 둘 다 좋아하는 TETR.IO를 계속 개발할 수 있어요. '
+            + (end === 'Stay awesome!' ? '앞으로도 쭉 멋진 모습 보여 주세요!' : '정말 멋져요!')],
+    ['#supporter_payment_price > div', /^(\d+) recipients$/, '받는 사람 $1명'],
+    ['#supporter_payment_price > div', /^(\d+) months?( ?)$/, '$1개월$2'],
+    ['#supporter_payment_price > div > span', /^\((\d+) years?(?:, (\d+) months?)?\)$/,
+        (_, years, months) => '(' + years + '년' + (months ? ' ' + months + '개월' : '') + ')'],
+    ['#supporter_payment_price .offer', /^(\d+)% OFF!$/, '$1% 할인!'],
+    ['#supporter_payment_price .offer', /^save (\d+)% (in total )?by (gifting|buying in bulk)$/,
+        (_, amount, total, type) => (type === 'gifting' ? '선물 시 ' : '한꺼번에 구매 시 ') + (total ? '총 ' : '') + amount + '% 절약'],
+    ['.notification > p > b, .social_notification > p > b, .ig_chat_message.chat_banner > p > b', /^(\d+) months?$/, '$1개월'],
+    ['.social_notification > p > b, .notification.snotify > p > b', /^TETR\.IO Supporter$/, 'TETR.IO 서포터'],
+    ['.social_notification > p > b, .notification.snotify > p > b', /^friended you back$/, '서로 친구가 됐어요'],
+
     ['.supporter-perk:has(> img[src$="/supporter-perk-duo.png"])', /^play\s+$/, ''],
     ['#notifications .notification > p, #notifications > div > p', /^the sound effects could not be loaded due to an error: (.+)$/,
         (_, reason) => reason === 'failed to fetch' ? '효과음 파일을 내려받지 못했어요.' : '효과음을 불러오지 못했어요. (' + reason + ')'],
     ['#about_line', /^BY\s+$/, '제작 '],
     ['.credit_title', /^ALUMNI$/, '이전 참여자'],
-    // 실제 프리셋 ID는 설정값으로 쓰이므로 직접 수정했을 때의 표시만 번역합니다.
-    ['#game-presets', /^custom$/, '사용자 지정'],
     ['#zenith_party_ready_mods', /^DUO OTHER MODS ETC$/, '듀오 및 기타 모드'],
     ['#soundtest_title', /^Radiance Test$/, 'Radiance 테스트'],
     ['.soundtest_root h2', /^SE$/, '효과음'],

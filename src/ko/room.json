@@ -115,8 +115,8 @@
   "Your message could not be sent due to restrictions applied to the other person's account. Please try again later.": "상대방의 계정이 제한되어 쪽지를 보내지 못했어요. 나중에 다시 시도하세요.",
   "Your message could not be sent due to the other person's privacy settings. Please ask them to friend you if they haven't already, or check their privacy settings.": "상대방의 개인정보 보호 설정 때문에 쪽지를 보낼 수 없어요. 상대방에게 나를 친구로 추가하거나 개인정보 보호 설정을 확인해 달라고 요청하세요.",
   "ZERO": "통과 없음",
-  "[2 - ∞ players] a full-fledged battle royale gamemode great for big lobbies!": "[2명 이상] 플레이어가 많은 방에서 즐기기 좋은 본격 배틀 로얄 모드예요!",
-  "[2 - ∞ players] great for 1v1 and small lobbies!": "[2명 이상] 1대1 대결과 소규모 로비에 적합해요!",
+  "[2 - ∞ players] a full-fledged battle royale gamemode great for big lobbies!": "[2 - ∞명] 플레이어가 많은 방에서 즐기기 좋은 본격 배틀 로얄 모드예요!",
+  "[2 - ∞ players] great for 1v1 and small lobbies!": "[2 - ∞명] 1대1 대결과 소규모 로비에 적합해요!",
   "[2 players] great for live training with a friend! enables undoing and resetting your board": "[2명] 친구와 함께 연습하기 좋아요! 놓은 블록을 되돌리거나 보드를 초기화할 수 있어요",
   "[2 players] great for live training with a friend! enables undoing and resetting your board, just like in ZEN mode": "[2명] 친구와 함께 연습하기 좋아요! 젠 모드처럼 놓은 블록을 되돌리거나 보드를 초기화할 수 있어요.",
   "a bonus is added to both defense and offence": "공격과 방어 모두에 보너스가 붙어요",
@@ -288,6 +288,6 @@
   "use random seed (overrides \"seed\")": "무작위 시드 사용(지정한 시드 무시)",
   "use static levelling (overrides \"level speed\")": "레벨마다 필요한 줄 수 고정(레벨 상승 속도 무시)",
   "versus with an explosive twist! stack pieces on top of garbage to clear it and send devastating attacks to your opponents!": "폭탄이 터지는 대전 모드예요! 쓰레기 줄 위에 블록을 쌓아 줄을 지우고 상대에게 강력한 공격을 날리세요!",
-  "weighted randomness is used to smooth values (e.g. 1.23 has a 23% chance to become 2)": "소수 부분을 확률로 삼아 올리거나 내려요. 예를 들어 1.23은 23% 확률로 2, 77% 확률로 1이 돼요",
+  "weighted randomness is used to smooth values (e.g. 1.23 has a 23% chance to become 2)": "소수 부분을 확률로 삼아 올리거나 내려요. 예를 들어 1.23은 23% 확률로 2가 돼요",
   "win by (WB)": "필요한 승차(WB)"
 }

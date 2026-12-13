@@ -25,7 +25,7 @@ const USER_CONTENT = [
     // 복사할 제재 ID에는 BAN! 접두어도 포함됩니다.
     '.modal_also > span[style*="user-select: all"]',
     MEDIA_CONTENT, '.quickjoin > span',
-    '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed))',
+    '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed)):not(.ig_chat_message.chat_banner > p:has(> .tetra_pop[data-username] + b + .tetra_pop[data-username]))',
     '.banreason .context', '.tetra_pop[data-username]',
     '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span', '#data_replay span',
     '.chat_embed_ally > span', '.notification.snotifydm p', '.inline_self',
@@ -34,7 +34,13 @@ const USER_CONTENT = [
     '#me_username', '#tetra_me_username', '.scroller_player > h1', '.record_owner',
     '.social_relationship > h1 > span', '#social_dm_username', '#registeralt_username',
     '#room_listing_name', '.room_listing_name', '#room_content_name', '.room_listing_id',
-    '.credit_tm', '.leagueplayer_name',
+    '.credit_tm', '.leagueplayer_name', '#scoreslide_leader_name', '.scoreslide_player > p', '.referee_point > p',
+    '#zenith_party_self_username', '#zenith_party_other.tetra_pop #zenith_party_other_username',
+    '.achlb_owner', '.ach_userable[data-username]:not(.achlb_entry)', '.achievement_info_extra_ally',
+    '.notification.modalnotify > p > b:has(+ .notification_timeoutbar)',
+    '.notification.snotify > p > br + b:nth-child(3):has(+ b:last-child)',
+    '.notification > h1 > span:only-child', '.social_notification > h1 > span:only-child',
+    '.notification.snotify > p > b > span:only-child', '.social_notification > p > b > span:only-child',
 ].join(', ');
 
 function lookup(dict, value) {
@@ -68,6 +74,12 @@ function translateAttributes(element) {
         if (!value) continue;
         if ((name === 'title' || name === 'data-title') && element.closest(MEDIA_CONTENT)) continue;
         let result = lookup(name === 'title' ? TOOLTIPS : TRANSLATIONS, value);
+        if (name === 'title' && element.matches('img[src*="/res/zenith-mods/pbicons"]')) {
+            result = lookup(TRANSLATIONS, value);
+        }
+        if (name === 'title' && element.matches('#config_account_supporter_bar')) {
+            result = value.replace(/^Expires (.+)$/, '만료 일시 $1');
+        }
         if (name === 'title' && element.matches('.leveltag')) {
             result = result.replace(/^(\d+)% towards next level$/, '다음 레벨까지 $1% 진행');
         }
@@ -82,16 +94,38 @@ function translateAttributes(element) {
     }
 }
 
+// 한글 번역이 들어간 HUN 요소에서만 보이지 않는 부호를 보완합니다.
+// 영문, 채팅 글꼴, 전용 숫자(× 등)와 아이콘을 다른 글꼴로 대체하지 않습니다.
+function supportMarks(element, text) {
+    if (!/[~‘’“”←↑→↓♥○□△✕]/.test(text)) return;
+    if (element.ownerDocument.defaultView?.getComputedStyle(element).fontFamily === 'HUN') {
+        element.setAttribute('data-tetrio-ko-marks', '');
+    }
+}
+
 function translateText(node) {
     const parent = node.parentElement;
     // 시계나 점수처럼 매 프레임 바뀌는 숫자와 이미 번역된 한글은 건너뜁니다.
     if (!parent || !/[a-zA-Z?]/.test(node.data) || parent.closest(USER_CONTENT)) return;
     // 관전 문구를 조각별로 바꾸면 어순과 닉네임 구분이 사라집니다.
     if (parent.childElementCount && parent.matches('#data_replay, #data_spectate, #following_spectate')) return;
+    if (parent.matches('.supporter_modal center > p > b:only-child') && !/^ALL \d+ LUCKY PLAYERS$/.test(node.data)) return;
+    if (parent.id === 'zenith_party_other_username' && node.data !== 'waiting for player') return;
     let value = translateLabel(parent, node.data);
     if (parent.matches('#ttsdtc_dialog p > b')) {
         value = node.data.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:st|nd|rd|th)$/,
             (_, month, day) => (1 + 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(month) / 3) + '월 ' + day + '일');
+    }
+    if (parent.matches('#waterfall > div > p')) {
+        // 제니스 대사는 게임이 %p1 또는 %p2를 실제 닉네임으로 치환한 뒤 전달합니다.
+        const named = /^([\w-]+)( .+)$/.exec(node.data);
+        if (named) for (const role of ['%p1', '%p2']) {
+            const key = role + named[2];
+            if (Object.hasOwn(TRANSLATIONS, key)) {
+                value = TRANSLATIONS[key].replace(role, named[1]);
+                break;
+            }
+        }
     }
     if (parent.matches('#config_account_country')) {
         const name = flagName(parent.querySelector('img.flag'));
@@ -107,7 +141,10 @@ function translateText(node) {
             break;
         }
     }
-    if (value !== node.data) node.data = value;
+    if (value !== node.data) {
+        node.data = value;
+        supportMarks(parent, value);
+    }
 }
 
 const selectorGroups = new Map();
@@ -133,6 +170,9 @@ function translatePhrases(element) {
             nodes.push(child);
         }
     }
+    // 같은 업적 칸에서 발급 번호와 소수점은 그대로 두고 층 단위만 숫자 뒤로 옮깁니다.
+    if (element.matches('.achievement_info_value, .achlb_value') && nodes[0]?.textContent !== '층') return;
+    if (original === 'has {{0}}' && nodes[0]?.textContent !== '서로 친구가 됐어요') return;
     let result = original;
     for (const [selector, rules] of selectorGroups) {
         if (!element.matches(selector)) continue;
@@ -142,6 +182,7 @@ function translatePhrases(element) {
     }
     if (result === original) return;
     if (!nodes.length && element.childNodes.length === 1) {
+        supportMarks(element, result);
         element.firstChild.data = result;
         return;
     }
@@ -152,11 +193,12 @@ function translatePhrases(element) {
     // 솔로 리플레이의 두 번째 칸만 모드명입니다. 대전에서는 양쪽 모두 닉네임입니다.
     if (element.id === 'data_replay' && original === 'watching {{0}} play {{1}}') {
         const mode = nodes[1];
-        if (mode.matches('span') && !mode.childElementCount) {
+        if (mode.nodeType === Node.ELEMENT_NODE && mode.matches('span') && !mode.childElementCount) {
             const label = lookup(TRANSLATIONS, mode.textContent);
             if (label !== mode.textContent) mode.textContent = label;
         }
     }
+    supportMarks(element, result);
     element.replaceChildren(...children.filter(Boolean));
 }
 
@@ -171,12 +213,26 @@ function translateAccount(element) {
     }
 }
 
+// 게임은 선택 시 innerHTML을 프리셋 키로 조회하고 방 설정으로 전송합니다.
+// 실제 텍스트는 건드리지 않고 게임이 제공한 id와 이름의 대응을 표시용으로만 씁니다.
+const roomSelection = '.room_config_spinner:is(#game-presets, [data-index="match.gamemode"])';
+function showRoomSelection(element) {
+    const key = element.textContent;
+    const items = (element.dataset.items || '').split(';').map(row => row.split(',', 2));
+    const label = element.id === 'game-presets' && key === 'custom' ? 'CUSTOM'
+        : items.find(([id, name]) => key === id || key === name)?.[1];
+    const ko = label && lookup(TRANSLATIONS, label);
+    if (ko && ko !== label) element.dataset.tetrioKoSelection = ko;
+    else delete element.dataset.tetrioKoSelection;
+}
+
 function translateChanges(roots, phrases) {
     function visit(node) {
         if (node.nodeType === Node.TEXT_NODE) {
             translateText(node);
         } else if (node.nodeType === Node.ELEMENT_NODE) {
             if (node.matches('script, style, noscript')) return;
+            if (node.matches(roomSelection)) showRoomSelection(node);
             translateAttributes(node);
             if (node.matches(combinedSelector)) phrases.add(node);
             for (const child of node.childNodes) visit(child);
@@ -208,6 +264,7 @@ function start() {
             else for (const child of record.addedNodes) roots.add(child);
 
             const element = target.nodeType === Node.TEXT_NODE ? target.parentElement : target;
+            if (element?.matches(roomSelection)) showRoomSelection(element);
             const phrase = element?.closest(combinedSelector);
             if (phrase) phrases.add(phrase);
         }

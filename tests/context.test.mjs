@@ -27,7 +27,7 @@ test('localizes dynamic room, account and report text without replacing controls
         <div id="about_line">BY <a>osk</a></div>
         <div class="credit_title">ALUMNI</div>
         <div class="soundtest_root"><b>Queue......: </b><span>Track A</span></div>
-        <div id="game-presets">custom</div>
+        <div class="room_config_item room_config_spinner" id="game-presets" data-items="default,DEFAULT,default room">custom</div>
         <div id="diyusi_enemies"><h1>3 TARGETING YOU</h1></div>
         <div class="quickjoin">joining room <span>#PLAY</span></div>
         <div id="config_account_totp_tokens">you have <b>7</b>/8 recovery codes remaining.</div>
@@ -40,7 +40,14 @@ test('localizes dynamic room, account and report text without replacing controls
     assert.equal(await page.textContent('#about_line'), '제작 osk');
     assert.equal(await page.textContent('.credit_title'), '이전 참여자');
     assert.equal(await page.textContent('.soundtest_root'), '대기열: Track A');
-    assert.equal(await page.textContent('#game-presets'), '사용자 지정');
+    const preset = page.locator('#game-presets');
+    assert.equal(await preset.innerHTML(), 'custom');
+    assert.equal(await preset.getAttribute('data-tetrio-ko-selection'), '사용자 지정');
+    await preset.evaluate(el => { el.innerHTML = 'default'; });
+    assert.equal(await preset.innerHTML(), 'default');
+    assert.equal(await preset.getAttribute('data-tetrio-ko-selection'), '기본');
+    await preset.evaluate(el => { el.firstChild.data = 'unknown'; });
+    assert.equal(await preset.getAttribute('data-tetrio-ko-selection'), null);
     assert.equal(await page.textContent('#diyusi_enemies h1'), '3명이 나를 조준 중');
     assert.equal(await page.textContent('.quickjoin'), '#PLAY 방에 입장 중');
     const quickJoin = page.locator('.quickjoin');

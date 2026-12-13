@@ -54,3 +54,86 @@ body.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 �
 .room_config_item.mono, .radianceinfo_root {
     font-family: PFW, StackChatKR, sans-serif;
 }
+
+/* 기본 HUN에서 보이지 않는 구두점과 도형만 보완합니다. —와 게임 아이콘은 HUN에 맡깁니다. */
+@font-face {
+    font-family: StackKoreanMarks;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/marks-ko.woff2') format('woff2');
+    unicode-range: U+007E, U+2018-2019, U+201C-201D, U+2190-2193, U+25A1, U+25B3, U+25CB, U+2665, U+2715;
+}
+[data-tetrio-ko-marks] { font-family: StackKoreanMarks, HUN, sans-serif !important; }
+/* 제목이 길어지면 원래의 상단 버튼 영역을 비워 두고 높이만 늘린다. */
+@media (max-width: 86em) {
+    .watch_header {
+        height: auto;
+        min-height: 3em;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+    }
+    .watch_header .data {
+        position: static;
+        margin: .25em 6em .25em 9em;
+    }
+    #spectate .data { margin-right: 16em; }
+    body.inzenith #spectate .data { margin-right: 8em; }
+    body.inzenith #follow_spectate.active + #following_spectate {
+        position: static;
+        margin: 0 11em .35em 12.25em;
+    }
+}
+@media (max-width: 60em) {
+    .watch_header {
+        box-sizing: border-box;
+        padding-top: 3em;
+    }
+    .watch_header .data, #spectate .data, body.inzenith #spectate .data {
+        margin: .125em .375em .25em;
+    }
+    body.inzenith #follow_spectate.active + #following_spectate {
+        margin: 0 .7em .25em;
+    }
+}
+/* 표지와 관전 버튼의 원래 너비 합계가 화면보다 넓을 때만 버튼을 다음 줄로 보낸다. */
+@media (max-width: 37em) {
+    #spectate {
+        padding-top: 3.5em;
+        flex-flow: row wrap;
+        align-items: center;
+        column-gap: .375em;
+    }
+    #spectate .zen, body.inzenith #follow_spectate,
+    #spectate :is(.speeddown, .pause, .speedup) {
+        position: static;
+    }
+    #spectate .data, #spectate .following {
+        order: 1;
+        width: 100%;
+    }
+}
+
+/* 방 설정의 키는 두 번째 칸에 그대로 두고 표시 이름의 길이에 맞춰 줄을 바꿉니다. */
+.room_config_item.room_config_spinner[data-tetrio-ko-selection] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 0;
+    white-space: nowrap;
+    overflow: hidden;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+}
+.room_config_spinner[data-tetrio-ko-selection]::before {
+    content: attr(data-tetrio-ko-selection);
+    padding-right: 1.15em;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+    -webkit-text-fill-color: currentColor;
+}
+.room_config_spinner[data-tetrio-ko-selection]::after {
+    top: 50%;
+    transform: translateY(-50%);
+    -webkit-text-fill-color: currentColor;
+}

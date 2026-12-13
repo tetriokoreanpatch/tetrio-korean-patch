@@ -143,7 +143,7 @@ test('keeps inline buttons, countries, chat names and animated card letter nodes
     assert.equal(await page.locator('.zsrnc > span').count(), 9);
     assert.equal(await page.textContent('.electron_jump'), 'TETRIO 데스크톱에서 열기');
     assert.equal(await page.locator('.cheeky').count(), 1);
-    assert.equal(await page.textContent('#data_spectate'), 'JOIN VS PLAY 관전 중');
+    assert.equal(await page.textContent('#data_spectate'), 'JOIN VS PLAY · 관전 중');
     assert.equal(await page.getAttribute('.leveltag','title'), '다음 레벨까지 45% 진행');
     assert.equal(await page.textContent('#roomprepare_detail'), '3 / 5명 준비 완료');
 });
@@ -209,8 +209,8 @@ test('replay headings preserve names, mode styling, HUN separators and round gly
         <div class="ig_chat_message chat_message"><p>Now spectating JOIN</p></div>`);
     const replay = page.locator('#data_replay');
     assert.equal(await replay.textContent(), 'PLAY 님의 사용자 지정 게임 — 관전 중');
-    assert.equal(await page.textContent('#data_spectate'), 'ZEN & SEARCH 관전 중');
-    assert.equal(await page.textContent('#following_spectate'), 'HOLD 따라가는 중');
+    assert.equal(await page.textContent('#data_spectate'), 'ZEN & SEARCH · 관전 중');
+    assert.equal(await page.textContent('#following_spectate'), 'HOLD · 따라가는 중');
     assert.equal(await page.textContent('.system p'), 'JOIN 관전 중');
     assert.equal(await page.textContent('.chat_message p'), 'Now spectating JOIN');
     await replay.evaluate(el => {
@@ -221,8 +221,8 @@ test('replay headings preserve names, mode styling, HUN separators and round gly
     });
     assert.equal(await replay.textContent(), 'ZEN VS PLAY 라운드 2äÓ — 관전 중');
     assert.ok(await replay.evaluate(el => window.players.every((player, i) => player === el.children[i])));
-    assert.equal(await page.textContent('#data_spectate'), '25명 관전 중');
-    assert.equal(await page.textContent('#following_spectate'), 'BACK 기다리는 중');
+    assert.equal(await page.textContent('#data_spectate'), '25명 · 관전 중');
+    assert.equal(await page.textContent('#following_spectate'), 'BACK · 기다리는 중');
     await replay.evaluate(el => { el.innerHTML = 'watching <span>JOIN</span> VS <span>BLITZ</span>'; });
     assert.equal(await replay.textContent(), 'JOIN VS BLITZ — 관전 중');
     await replay.evaluate(el => { el.innerHTML = 'watching <span>HOME</span> play <span>ZEN</span>'; });

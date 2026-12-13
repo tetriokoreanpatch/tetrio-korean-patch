@@ -43,11 +43,11 @@ test('renamed countdown, combo, faults and ticker variables resolve in their own
             ['combo', '8 \fc3콤보'],
             ['finesse', '실수 ' + faults + '개'],
         ]);
-        assert.equal(hud._ticker.text, '15 \fc3명 플레이 중');
+        assert.equal(hud._ticker.text, '15\fc3명 플레이 중');
     }
 });
 
-test('the floor number, lookup and color escapes survive changed variable names', () => {
+test('the floor number, lookup and text size escapes survive changed variable names', () => {
     const code = translate([
         'const names=["","HALL OF BEGINNINGS","THE HOTEL","NEW AREA"];',
         'row.topText.text=`floor ${index+1}`;',
@@ -116,13 +116,43 @@ test('both L/J prompt displays preserve piece choices and line breaks', () => {
     }
 });
 
-test('timeleft player counts keep the color escape before the Korean counter', () => {
+test('timeleft player counts keep the size escape before the Korean counter', () => {
     const board = { fx: () => ({ create: text => text }) };
     for (const count of [100, 30, 10]) {
         const code = 'board.fx("timeleft").create("' + count + ' \\fc3PLAYERS LEFT")';
         assert.equal(runInNewContext(translate(code), { board }), count + '\fc3명 남음');
         const other = code.replace('timeleft', 'other');
         assert.equal(translate(other), other);
+    }
+});
+
+test('effect tables keep line breaks, size resets and the piece placeholder', () => {
+    const code = translate([
+        '({tspins:{mini:"\\fc3MINI\\f5 %%PIECE%%-spin",normal:"%%PIECE%%-spin"},',
+        'extra:{btb:"back-to-back",clear:"ALL\\nCLEAR",colorclear:"COLOR\\nCLEAR",zenlevel:"LEVEL\\nCOMPLETE"}})',
+    ].join(''));
+    const { tspins, extra } = runInNewContext(code);
+    assert.equal(tspins.mini.replace('%%PIECE%%', 'T'), '\fc3미니\f5 T-스핀');
+    assert.equal(tspins.normal.replace('%%PIECE%%', 'L'), 'L-스핀');
+    assert.equal(extra.clear, '올\n클리어');
+    assert.equal(extra.colorclear, '컬러\n클리어');
+    assert.equal(extra.zenlevel, '레벨\n완료');
+});
+
+test('HUD effects preserve numbered countdowns, multipliers and dynamic totals', () => {
+    const code = translate([
+        'board.fx("timeleft").create("60\\f3S LEFT");',
+        'board.fx("timeleft").create("30\\f3S LEFT");',
+        'board.fx("clutch").create(`CLUTCH \\fc3X\\f5${this.S.clutchCount}`);',
+        'hud.text=options.b2bcharging&&total>=3?"B2B \\fc3X":`B2B \\fc3X\\f5${total}`;',
+    ].join('\n'));
+    for (const b2bcharging of [true, false]) {
+        const seen = [];
+        const hud = {};
+        const board = { fx: () => ({ create: text => seen.push(text) }) };
+        runInNewContext(code, { board, hud, S: { clutchCount: 11 }, options: { b2bcharging }, total: 7 });
+        assert.deepEqual(seen, ['60\f3초 남았습니다', '30\f3초 남았습니다', '클러치 \fc3X\f511']);
+        assert.equal(hud.text, b2bcharging ? '백투백 \fc3X' : '백투백 \fc3X\f57');
     }
 });
 

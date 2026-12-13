@@ -91,6 +91,10 @@ node scripts/check-game.mjs /path/to/tetrio.js
 
 메뉴는 HUN, 채팅은 기존 Orbit Regular를 유지한 채 PFW에 맞춰 한글의 크기와 기준선을 조정하고 영문과 숫자는 기존 글꼴로 표시합니다. 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
 
+한글 번역이 들어간 HUN 요소에서만 물결표, 따옴표, 화살표, 버튼 도형 등 14자를 `fonts/marks-ko.woff2`로 보완합니다. `fonttools[woff]`를 설치하고 `python scripts/build-marks.py`를 실행하면 이 파일을 다시 만들 수 있습니다. 원래의 HUN 별 모양과 작은 숫자 코드는 그대로 둡니다.
+
+방 프리셋과 게임 모드의 선택값은 게임이 직접 읽는 키입니다. `innerHTML`은 원문으로 유지하고 `data-items`에서 찾은 항목 이름만 번역해 표시합니다.
+
 게임 중 문구에 새 한글이 들어가면 Python 가상 환경에서 다음 순서로 글꼴을 다시 생성하세요.
 
 ```sh
