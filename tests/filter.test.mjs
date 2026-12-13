@@ -187,3 +187,44 @@ test('Firefox leaves an unrecognized game response untouched', async () => {
     const source = Buffer.from('create("SINGLE");');
     assert.deepEqual(await firefox(game, source), source);
 });
+
+test('v11 loads one catalog per launch for both UI and in-game text, with offline fallback', async t => {
+    const { createRequire } = await import('node:module');
+    const require = createRequire(import.meta.url);
+    const { tmpdir } = require('node:os');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const crypto = require('node:crypto');
+    const dir = fs.mkdtempSync(path.join(tmpdir(), 'plus-catalog-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const next = JSON.parse(read('plus/catalog-v1.json'));
+    next.ui.MULTIPLAYER = '멀티플레이 확인';
+    next.game.effects.SINGLE = '더블';
+    const { ui, tooltips, context, game } = next;
+    next.revision = crypto.createHash('sha256').update(JSON.stringify({ ui, tooltips, context, game })).digest('hex');
+    const filter = await bundledFilter();
+    async function launch(payload) {
+        let count = 0;
+        const handlers = new Map();
+        runInNewContext(filter, {
+            Buffer, setTimeout, clearTimeout, TextDecoder, AbortController,
+            app: { getPath: () => dir }, path, fs, crypto, require,
+            createRewriteFilter(name, url, handler) { handlers.set(url, handler); },
+            async fetch(url) {
+                assert.equal(url, 'https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/catalog-v1.json');
+                count++;
+                if (!payload) throw Error('offline');
+                return new Response(JSON.stringify(payload));
+            },
+        });
+        await Promise.all([...handlers.values()].map(h => h.enabledFor()));
+        let result;
+        await handlers.get(origin + '/js/tetrio.js*').onStop({}, '', sample, v => { result = v.data; });
+        assert.equal(count, 1);
+        assert.ok(result.includes('멀티플레이 확인') && result.includes('create("더블")'));
+        assert.ok(!result.includes('tetrio-korean-patch/plus/catalog-'));
+    }
+    await launch(next);
+    await launch(null);
+    await launch({ ...next, revision: '0'.repeat(64) });
+});

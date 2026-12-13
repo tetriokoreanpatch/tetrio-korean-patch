@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Chrome | [Chrome 웹 스토어](https://chromewebstore.google.com/detail/tetrio-%ED%95%9C%EA%B5%AD%EC%96%B4-%ED%8C%A8%EC%B9%98/nfaleldbahlmkaodadcjnklomgeefklc) | 1.2.0 · Chrome 111 이상 |
 | Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tetr-io-한국어-패치/) | 1.5.0 · Firefox 121 이상 |
-| TETR.IO PLUS | [데스크톱 v11 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/) | 1.3.0 · PLUS 0.28.5 |
+| TETR.IO PLUS | [데스크톱 v11 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/) | 1.4.0 · PLUS 0.28.5 |
 
 **브라우저**에서는 스토어에서 설치한 뒤 [TETR.IO](https://tetr.io/) 탭을 새로고침하세요. 스토어 심사가 끝나기 전에는 이전 버전이 표시될 수 있습니다. 같은 브라우저에 여러 패치를 설치했다면 하나만 켜 두세요.
 
@@ -33,7 +33,8 @@ PLUS에서 게임 중 한글만 보이지 않으면 직접 설정한 HUN 글꼴�
 ## 업데이트 방법
 
 - Chrome 1.2.0과 Firefox 1.5.0부터는 번역과 글꼴이 확장 프로그램 안에 들어 있습니다. 스토어에서 새 버전이 공개되면 브라우저의 자동 업데이트 설정에 따라 설치됩니다. GitHub에 소스를 올리는 것만으로는 스토어 버전이 바뀌지 않습니다.
-- PLUS 1.3.0은 [새 릴리스](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/latest)마다 해당 버전의 PLUS 원본으로 파일을 다시 만들고 교체하세요. 앱 업데이트 후에는 먼저 지원하는 데스크톱 버전을 확인하세요.
+- **PLUS 1.4.0부터 앱을 완전히 종료했다가 실행하면 호환되는 최신 번역을 불러옵니다.** v11용 1.3.0을 쓰고 있다면 위 방법으로 한 번 교체하세요. 연결이 끊겼거나 사전이 맞지 않으면 마지막으로 확인한 번역을 사용하며, 처음에는 내장 번역을 사용합니다.
+- v11용 패치는 시작할 때 [번역 사전](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/catalog-v1.json)을 GitHub Pages에 한 번 요청합니다. 요청에는 닉네임이나 게임 기록을 넣지 않습니다. 번역 사전은 앱의 사용자 데이터 폴더에 저장됩니다. 글꼴, 표시 방식이나 PLUS 자체가 변경된 경우에는 [릴리스 안내](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/latest)를 확인하세요.
 - 기존 Firefox 1.4.0은 메뉴 번역과 글꼴을, 기존 PLUS 1.2.2는 패치 스크립트와 글꼴을 GitHub Pages에서 불러옵니다. Firefox 1.4.0에 내장된 게임 중 번역 코드와 데스크톱 앱 자체는 이 경로로 바뀌지 않습니다.
 
 ## 번역 범위
@@ -59,7 +60,13 @@ npm test
 - **Chrome**에서 `chrome://extensions`를 열고 개발자 모드를 켠 뒤 **압축해제된 확장 프로그램을 로드합니다**에서 `dist/chrome/`을 선택하세요.
 - **Firefox**에서 `about:debugging#/runtime/this-firefox`를 열고 **임시 부가 기능 로드**에서 `dist/firefox/manifest.json`을 선택하세요. 브라우저를 다시 시작하면 임시 설치가 해제됩니다.
 
+새 Firefox 등록본의 패키지는 `npm run build -- --firefox-new-listing`으로 빌드합니다. `dist/firefox-bicheondev.zip`은 기존 등록본과 ID가 다르므로 전환 시 기존 확장을 비활성화해 주세요.
+
 ### 데스크톱 v11
+
+번역을 고친 뒤 `npm test`로 사전을 다시 생성하고 `plus/catalog-v1.json`을 소스와 함께 커밋합니다. main 브랜치에서 GitHub Pages 배포가 완료된 후 앱을 다시 실행하면 반영됩니다. 실행할 때마다 HTTPS로 사전만 확인합니다. 응답 크기와 대기 시간은 각각 1 MiB와 1.8초로 제한합니다. SHA-256은 사전 내용의 일관성을 확인하며, 배포처 확인은 HTTPS에 의존합니다.
+
+문맥 선택자나 게임 키의 구조가 달라지거나 설치본에 없는 HUN 글자가 추가되면 기존 로더는 해당 사전을 거부합니다. 호환되지 않는 변경은 기존 사전 주소를 유지하고 새 스키마와 별도 패치 버전으로 배포하세요.
 
 [TETR.IO PLUS 0.28.5의 v11용 ASAR 압축 파일](https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-0.28.5-tetrio-v11)을 풀고 원본 `app.asar` 경로를 지정하세요.
 

@@ -25,6 +25,10 @@ export async function bundledFilter({ contentScript = false } = {}) {
         png: 'data:image/png;base64,' + await read('TETRIO_KOFONT_GENERATOR/output/hun.png', 'base64'),
         fnt: 'data:application/octet-stream;base64,' + await read('TETRIO_KOFONT_GENERATOR/output/hun.fnt', 'base64'),
     };
+    if (!contentScript) {
+        const { desktopFilter } = await import('./plus-filter.mjs');
+        return desktopFilter(assets);
+    }
     return source.slice(0, end) +
         `const assets = ${JSON.stringify(assets)};\nregisterKoreanFilters(createRewriteFilter, () => assets);\n`;
 }
