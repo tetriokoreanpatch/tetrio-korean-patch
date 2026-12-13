@@ -200,7 +200,7 @@ test('distinguishes season notices, match intros, rank status and technical erro
     assert.equal(await page.textContent('#notifications p'), '효과음을 불러오지 못했어요. (decoder e12)');
 });
 
-test('replay headings preserve names, mode styling and round glyphs', async t => {
+test('replay headings preserve names, mode styling, HUN separators and round glyphs', async t => {
     const page = await fixture(t, `
         <div id="data_replay">watching <span>PLAY</span> play <span>CUSTOM GAME</span></div>
         <div id="data_spectate">spectating <span>ZEN &amp; SEARCH</span></div>
@@ -208,7 +208,7 @@ test('replay headings preserve names, mode styling and round glyphs', async t =>
         <div class="ig_chat_message system"><p>Now spectating JOIN</p></div>
         <div class="ig_chat_message chat_message"><p>Now spectating JOIN</p></div>`);
     const replay = page.locator('#data_replay');
-    assert.equal(await replay.textContent(), 'PLAY 님의 사용자 지정 게임 관전 중');
+    assert.equal(await replay.textContent(), 'PLAY 님의 사용자 지정 게임 — 관전 중');
     assert.equal(await page.textContent('#data_spectate'), 'ZEN & SEARCH 관전 중');
     assert.equal(await page.textContent('#following_spectate'), 'HOLD 따라가는 중');
     assert.equal(await page.textContent('.system p'), 'JOIN 관전 중');
@@ -219,14 +219,14 @@ test('replay headings preserve names, mode styling and round glyphs', async t =>
         document.querySelector('#data_spectate').innerHTML = 'spectating <span>25</span> PLAYERS';
         document.querySelector('#following_spectate').innerHTML = 'waiting for <b>BACK</b>';
     });
-    assert.equal(await replay.textContent(), 'ZEN VS PLAY 라운드 2äÓ 관전 중');
+    assert.equal(await replay.textContent(), 'ZEN VS PLAY 라운드 2äÓ — 관전 중');
     assert.ok(await replay.evaluate(el => window.players.every((player, i) => player === el.children[i])));
     assert.equal(await page.textContent('#data_spectate'), '25명 관전 중');
     assert.equal(await page.textContent('#following_spectate'), 'BACK 기다리는 중');
     await replay.evaluate(el => { el.innerHTML = 'watching <span>JOIN</span> VS <span>BLITZ</span>'; });
-    assert.equal(await replay.textContent(), 'JOIN VS BLITZ 관전 중');
+    assert.equal(await replay.textContent(), 'JOIN VS BLITZ — 관전 중');
     await replay.evaluate(el => { el.innerHTML = 'watching <span>HOME</span> play <span>ZEN</span>'; });
-    assert.equal(await replay.textContent(), 'HOME 님의 젠 관전 중');
+    assert.equal(await replay.textContent(), 'HOME 님의 젠 — 관전 중');
 });
 
 test('frame numbers update only on the replay clock, including rewind and reset', async t => {
