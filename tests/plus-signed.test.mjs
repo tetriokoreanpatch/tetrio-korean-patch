@@ -53,7 +53,7 @@ function cache(t) {
 
 // Record requests outside the updater's error handling. An unexpected request
 // must fail the test even when the runtime correctly recovers from a fetch error.
-async function launch(dir, { envelope, body, expected = builtin, download } = {}) {
+async function launch(dir, { envelope, body, headers, expected = builtin, download } = {}) {
     const requests = [];
     const updater = createUpdater({
         fs, dir, config, embedded,
@@ -62,7 +62,7 @@ async function launch(dir, { envelope, body, expected = builtin, download } = {}
             requests.push({ target, method: init?.method ?? 'GET' });
             if (!envelope) throw Error('offline');
             if (target.pathname.endsWith(manifestPath)) return Response.json(envelope);
-            if (body && target.pathname.endsWith('.bin')) return new Response(body);
+            if (body && target.pathname.endsWith('.bin')) return new Response(body, { headers });
             throw Error('unexpected request');
         },
     });
@@ -126,6 +126,15 @@ test('PLUS rejects a damaged binary before updating the cache and allows a clean
     await launch(dir, { envelope: manifest(body), body: update, download: body });
     await launch(dir);
     await launch(dir, { envelope, body: update, expected: edited, download: update });
+});
+
+test('Pages gzip overhead is allowed but decoded patch bytes stay strictly bounded', async t => {
+    const dir = cache(t);
+    const headers = { 'content-encoding': 'gzip', 'content-length': String(update.length + 583) };
+    const envelope = manifest();
+    await launch(dir, { envelope, body: Buffer.concat([update, Buffer.from([0])]), headers, download: update });
+    await launch(dir, { envelope, body: update, headers, expected: edited, download: update });
+    await launch(dir, { expected: edited });
 });
 
 test('PLUS rejects signed releases for a different desktop without fetching the patch', async t => {

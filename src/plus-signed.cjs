@@ -61,7 +61,10 @@ async function get(fetch, url, limit, timeout, upstream = null) {
         await res.body?.cancel();
         res = await fetch(next.href, opts);
     }
-    check(res.status === 200 && !res.redirected && Number(res.headers.get('content-length')) <= limit);
+    check(res.status === 200 && !res.redirected);
+    // Fetch returns decoded chunks. Pages may gzip even a Brotli bundle,
+    // making the encoded Content-Length slightly larger than the signed size.
+    if (!res.headers.has('content-encoding')) check(Number(res.headers.get('content-length')) <= limit);
     let size = 0;
     const chunks = [];
     for await (const part of res.body) {
