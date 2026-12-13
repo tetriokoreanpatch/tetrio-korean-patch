@@ -64,7 +64,7 @@ ${await read('runtime.js')}
 })();
 `;
 const gameEntries = [];
-for (const name of ['counters', 'effects', 'floors', 'units', 'prompts']) {
+for (const name of ['counters', 'effects', 'floors', 'units', 'prompts', 'headers']) {
     const entries = await catalog('game-ko/' + name + '.json');
     console.log(name, Object.keys(entries).length);
     gameEntries.push('    const ' + name + ' = ' + JSON.stringify(entries, null, 4).replaceAll('\n', '\n    ') + ';');

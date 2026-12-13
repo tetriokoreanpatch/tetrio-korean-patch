@@ -37,5 +37,8 @@
   },
   "reset": {
     "#zenith_deck_reset": "모두 해제"
+  },
+  "time": {
+    "#custom_content_container .room_config_label:has(+ [data-index=\"objective_time\"])": "시간"
   }
 }

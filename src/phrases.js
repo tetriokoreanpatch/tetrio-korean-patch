@@ -1,6 +1,16 @@
 // {{0}}, {{1}} 등은 원래 순서대로 번호를 붙인 자식 요소입니다.
 // 원문 전체가 일치하는 경우에만 적용하고, 링크나 이름을 HTML로 다시 파싱하지 않습니다.
 const SELECTOR_TRANSLATIONS = [
+    // 닉네임과 전용 글꼴로 쓰인 전체 라운드 수를 원래 노드에 유지합니다.
+    ['#data_replay', /^watching \{\{0\}\} play \{\{1\}\}$/, '{{0}} 님의 {{1}} 관전 중'],
+    ['#data_replay', /^watching \{\{0\}\} VS \{\{1\}\}$/, '{{0}} VS {{1}} 관전 중'],
+    ['#data_replay', /^watching \{\{0\}\} VS \{\{1\}\}, round \{\{2\}\}([^{}\s]*)$/, '{{0}} VS {{1}} 라운드 {{2}}$1 관전 중'],
+    ['#data_spectate', /^spectating \{\{0\}\}$/, '{{0}} 관전 중'],
+    ['#data_spectate', /^spectating \{\{0\}\} VS \{\{1\}\}$/, '{{0}} VS {{1}} 관전 중'],
+    ['#data_spectate', /^spectating \{\{0\}\} PLAYERS$/, '{{0}}명 관전 중'],
+    ['#following_spectate', /^following \{\{0\}\}$/, '{{0}} 따라가는 중'],
+    ['#following_spectate', /^waiting for \{\{0\}\}$/, '{{0}} 기다리는 중'],
+
     ['.quickjoin', /^opening replay (\{\{0\}\})$/, '리플레이 $1 여는 중'],
     ['.quickjoin', /^supporting (\{\{0\}\})$/, '$1 님 후원 중'],
     ['.quickjoin', /^joining room (\{\{0\}\})$/, '$1 방에 입장 중'],

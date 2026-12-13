@@ -84,3 +84,87 @@ test('non-display data and unknown render shapes remain byte-identical', () => {
     ].join('\n');
     assert.equal(translate(code), code);
 });
+
+test('quoted Zenith combo names match the corresponding achievements', () => {
+    const read = name => JSON.parse(readFileSync(new URL('../src/ko/' + name + '.json', import.meta.url), 'utf8'));
+    const combos = read('zenith');
+    const achievements = read('achievements');
+    for (const name of [
+        'A MODERN CLASSIC', 'DEADLOCK', 'DIVINE MASTERY', "EMPEROR'S DECADENCE",
+        'SWAMP WATER', 'SWAMP WATER LITE', 'THE CON ARTIST', 'THE ESCAPE ARTIST',
+        'THE GRANDMASTER', 'THE STARVING ARTIST',
+    ]) {
+        assert.ok(achievements[name], name);
+        assert.equal(combos['"' + name + '"'], '"' + achievements[name] + '"', name);
+    }
+});
+
+test('both L/J prompt displays preserve piece choices and line breaks', () => {
+    const code = translate('[this._prompts[0].label.toUpperCase(),this._activePrompt.label.toLowerCase()]');
+    for (const [label, expected] of [
+        ['Clear 2 Triples\nusing L or J-Pieces', 'L이나 J 블록으로\n트리플 2번 하기'],
+        ['Clear a Triple\nusing an L or J-Piece', 'L이나 J 블록으로\n트리플 하기'],
+        ['Clear Garbage\nusing a L/J-Spin', 'L/J-스핀으로\n쓰레기 줄 지우기'],
+        ['Clear an L/J-Spin', 'L/J-스핀 하기'],
+        ['Clear an L/J-Spin Triple', 'L/J-스핀 트리플 하기'],
+        ['Clear two L/J-Spin\nDoubles consecutively', 'L/J-스핀 더블을\n연속으로 두 번 하기'],
+        ['Perform 2\nS/Z/L/J-Spins', 'S, Z, L, J 블록으로\n스핀 2번 하기'],
+    ]) {
+        const prompt = Object.freeze({ label });
+        const result = runInNewContext(code, { _prompts: [prompt], _activePrompt: prompt });
+        assert.deepEqual([...result], [expected, expected.toLowerCase()], label);
+    }
+});
+
+test('timeleft player counts keep the color escape before the Korean counter', () => {
+    const board = { fx: () => ({ create: text => text }) };
+    for (const count of [100, 30, 10]) {
+        const code = 'board.fx("timeleft").create("' + count + ' \\fc3PLAYERS LEFT")';
+        assert.equal(runInNewContext(translate(code), { board }), count + '\fc3명 남음');
+        const other = code.replace('timeleft', 'other');
+        assert.equal(translate(other), other);
+    }
+});
+
+function hudClass(name, field, constructor, target = field) {
+    return 'hud.generic.ns.' + name + '=class extends Base{create(){this.' + field +
+        '=new Draw2.' + constructor + '(this.options.texture' + (constructor === 'Sprite' ? '' : ',1') +
+        ');this.parent.H.tintables.push(this.' + target + ')}};';
+}
+
+test('HUD constructors pass the matching Korean title and registered sprite to the renderer', () => {
+    // Replace only canvas painting to observe the callback installed by the game filter.
+    const instrument = runInNewContext(source +
+        '\nkoreanQueueLabels = labels => (sprite, renderer, key) => draw(sprite, renderer, labels[key]);\ntranslateGame',
+        { createRewriteFilter() {} });
+    const input = hudClass('next', 'nsp', 'NineSlicePlane') + hudClass('hold', 'nsp', 'NineSlicePlane') +
+        hudClass('replaytag', 'spr', 'Sprite');
+    const ns = {}, labels = [], tintables = [];
+    const Draw2 = { NineSlicePlane: class {}, Sprite: class {} };
+    class Base {
+        options = { texture: {} };
+        parent = { H: { tintables } };
+    }
+    runInNewContext(instrument(input), {
+        hud: { generic: { ns } }, Draw2, Base,
+        draw(sprite, renderer, label) {
+            assert.equal(sprite, tintables.at(-1));
+            assert.equal(renderer, Draw2);
+            labels.push(label);
+        },
+    });
+    for (const name of ['next', 'hold', 'replaytag']) new ns[name]().create();
+    assert.deepEqual(labels, ['다음', '홀드', '리플레이']);
+    assert.equal(translate(translate(input)), translate(input));
+});
+
+test('unknown HUD classes, constructors and mismatched sprite registrations stay untouched', () => {
+    const input = [
+        hudClass('preview', 'nsp', 'NineSlicePlane'),
+        hudClass('next', 'nsp', 'Mesh'),
+        hudClass('hold', 'nsp', 'Sprite'),
+        hudClass('replaytag', 'spr', 'NineSlicePlane'),
+        hudClass('hold', 'nsp', 'NineSlicePlane', 'spr'),
+    ].join('');
+    assert.equal(translate(input), input);
+});

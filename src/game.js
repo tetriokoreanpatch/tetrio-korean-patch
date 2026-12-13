@@ -1,5 +1,108 @@
+// PIXI가 이미 읽은 보드에서 제목의 픽셀만 확인합니다. 원본과 애니메이션은 그대로 둡니다.
+function koreanQueueLabels(labels) {
+    // 프레임 안의 x, y, 폭, 높이, 기본 글자 RGBA의 FNV-1a, 역방향 글자의 FNV-1a
+    const generic = {
+        NEXT: [6, 8, 170, 58, 3783540853],
+        HOLD: [6, 8, 170, 58, 2059322516],
+        REPLAY: [81, 4, 269, 66, 1204526155],
+    };
+    const zenith = {
+        HOLD: [130, 105, 213, 94, 2161107279, 262729504],
+        NEXT: [266, 105, 213, 94, 1067893812, 1537699607],
+    };
+    const cache = new WeakMap();
+    function localized(texture, renderer, key) {
+        const base = texture.baseTexture;
+        const image = base.resource?.source;
+        const frame = texture.frame;
+        // 동적 텍스처, 동영상, 사용자 지정 캔버스는 건드리지 않습니다.
+        if (!frame || !(image instanceof HTMLImageElement || image instanceof ImageBitmap)) return;
+        const isZenith = frame.width === 610 && (frame.height === 630 || frame.height === 1734);
+        const normal = frame.width === 474 && frame.height === 142;
+        const replay = frame.width === 396 && frame.height === 77;
+        if (!isZenith && !normal && !replay) return;
+        const spec = (isZenith ? zenith : generic)[key];
+        if (!spec) return;
+        const [x, y, w, h, plain, reversed] = spec;
+        const index = [key, frame.x, frame.y, frame.width, frame.height].join('/');
+        if (!cache.has(image)) cache.set(image, new Map());
+        const textures = cache.get(image);
+        const cached = textures.get(index);
+        if (cached === null || (cached && !cached.destroyed && !cached.baseTexture?.destroyed)) return cached;
+        const patch = document.createElement('canvas');
+        patch.width = w;
+        patch.height = h;
+        const ctx = patch.getContext('2d');
+        ctx.drawImage(image, frame.x + x, frame.y + y, w, h, 0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h);
+        let hash = 2166136261;
+        for (const byte of pixels.data) hash = Math.imul(hash ^ byte, 16777619);
+        hash >>>= 0;
+        if (hash !== plain && hash !== reversed) {
+            textures.set(index, null);
+            return;
+        }
+
+        // 양끝의 바탕색을 행마다 복원해 제니스의 그라데이션과 리플레이의 반투명을 유지합니다.
+        for (let row = 0; row < h; row++) {
+            const start = row * w * 4;
+            for (let i = start + 4; i < start + w * 4; i += 4) pixels.data.copyWithin(i, start, start + 4);
+        }
+        ctx.putImageData(pixels, 0, 0);
+        ctx.font = '64px HUN, sans-serif';
+        const text = labels[key];
+        const m = ctx.measureText(text);
+        const width = m.actualBoundingBoxRight + m.actualBoundingBoxLeft;
+        const height = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+        if (!(width > 0 && height > 0)) return;
+        const scale = (isZenith ? 54 : 50) / height;
+        const left = replay ? (w - scale * width) / 2 :
+            isZenith ? (key === 'NEXT' ? w - scale * width - 19 : 20) : 4;
+        ctx.translate(left + scale * m.actualBoundingBoxLeft, (h - scale * height) / 2 + scale * m.actualBoundingBoxAscent);
+        ctx.scale(scale, scale);
+        ctx.lineWidth = (replay ? 7 : isZenith ? 3 : 1.5) / scale;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = hash === reversed ? '#8a103a' : '#000';
+        ctx.fillStyle = hash === reversed ? '#bd204b' : replay ? '#fff' : '#000';
+        if (hash === reversed) {
+            ctx.shadowColor = '#f94183';
+            ctx.shadowBlur = 10;
+        }
+        if (replay) ctx.globalCompositeOperation = 'source-atop';
+        ctx.strokeText(text, 0, 0);
+        if (replay) ctx.globalCompositeOperation = 'source-over';
+        ctx.fillText(text, 0, 0);
+        // 4096² 보드 전체를 복제하지 않고 해당 옆 칸만 렌더러의 텍스처로 캐시합니다.
+        const panel = document.createElement('canvas');
+        panel.width = frame.width;
+        panel.height = frame.height;
+        const surface = panel.getContext('2d');
+        surface.drawImage(image, frame.x, frame.y, panel.width, panel.height, 0, 0, panel.width, panel.height);
+        surface.clearRect(x, y, w, h);
+        surface.drawImage(patch, x, y);
+        const result = new renderer.Texture(new renderer.BaseTexture(panel));
+        textures.set(index, result);
+        return result;
+    }
+    return (sprite, renderer, key) => {
+        const texture = sprite.texture;
+        function apply() {
+            try {
+                if (sprite.destroyed || sprite.texture !== texture) return;
+                const result = localized(texture, renderer, key);
+                if (result) sprite.texture = result;
+            } catch {
+                // 캔버스 읽기가 차단되거나 게임의 텍스처 API가 달라진 경우 원본을 유지합니다.
+            }
+        }
+        const base = texture?.baseTexture;
+        if (base?.valid) apply();
+        else base?.once?.('loaded', apply);
+    };
+}
+
 function translateGame(src) {
-    if (src.includes('const __tetrioKoPrompts =')) return src;
+    if (src.includes('const __tetrioKoPrompts =') || src.includes('const __tetrioKoQueue =')) return src;
     // @game-strings
 
     // 표시용 테이블의 값만 번역합니다. 키, 순서, 알 수 없는 값은 보존합니다.
@@ -30,6 +133,22 @@ function translateGame(src) {
         text => text.replace('CLUTCH', '클러치'));
     src = src.replace(/(\.b2bcharging[^?;{}]{1,70}\?"B2B \\fc3X":["`]B2B \\fc3X|\.text="B2B \\fc3X\\f50")/g,
         text => text.replaceAll('B2B ', '백투백 '));
+
+    src = src.replace(/(\.fx\("timeleft"\)\.create\(")(\d+) \\fc3PLAYERS LEFT"\)/g, '$1$2\\fc3명 남음")');
+
+    // 다른 게임 데이터의 hold, next 키는 변환하지 않습니다.
+    const queue = /\.generic\.ns\.(next|hold|replaytag)=class extends [\w$]+\{create\(\)\{(?:(?!\.ns\.[\w$]+=class).){1,3400}?this\.parent\.H\.tintables\.push\(this\.(nsp|spr)\)/g;
+    let queueLabels = false;
+    src = src.replace(queue, (body, type, field) => {
+        const sprite = body.match(/this\.(nsp|spr)=new ([\w$]+)\.(NineSlicePlane|Sprite)\(this\.options\.texture[,)]/);
+        if (!sprite || sprite[1] !== field || (type === 'replaytag') !== (sprite[3] === 'Sprite')) return body;
+        queueLabels = true;
+        const key = type === 'replaytag' ? 'REPLAY' : type.toUpperCase();
+        return body + `,__tetrioKoQueue(this.${field},${sprite[2]},"${key}")`;
+    });
+    if (queueLabels) {
+        src = `const __tetrioKoQueue = (${koreanQueueLabels.toString()})(${JSON.stringify(headers)});\n${src}`;
+    }
 
     // 상대 시간 포맷에서 단위만 바꿉니다. 날짜 계산과 다른 숫자 형식은 건드리지 않습니다.
     const relativeTime = /\breturn\s+[\w$]+\s*>\s*1\s*\?\s*`\$\{[\w$]+} years`[^;]{1,768}?"an instant"/g;

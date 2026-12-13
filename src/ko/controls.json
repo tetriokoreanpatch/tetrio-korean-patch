@@ -52,7 +52,7 @@
   "R-STICK DOWN": "오른쪽 스틱 아래",
   "R-STICK UP": "오른쪽 스틱 위",
   "THIRD-PARTY MODIFICATIONS ARE NOT SUPPORTED AND MAY BE INCOMPATIBLE. THIRD-PARTY MODIFICATIONS THAT IMPACT GAMEPLAY MAY BE AGAINST TERMS OF SERVICES.": "외부 수정 프로그램은 공식 지원 대상이 아니며 호환되지 않을 수 있어요. 게임 플레이에 영향을 주는 수정은 이용약관에 위배될 수 있어요.",
-  "UP (or W), DOWN (or S), LEFT (or A), RIGHT (or D)": "위(또는 W), 아래(또는 S), 왼쪽(또는 A), 오른쪽(또는 D)",
+  "UP (or W), DOWN (or S), LEFT (or A), RIGHT (or D)": "↑(또는 W), ↓(또는 S), ←(또는 A), →(또는 D)",
   "could not retrieve ribbon endpoint": "Ribbon 서버 정보를 가져오지 못했어요",
   "could not spool ribbon connection": "Ribbon 연결을 설정하지 못했어요",
   "no endpoints available": "연결 가능한 서버가 없어요"

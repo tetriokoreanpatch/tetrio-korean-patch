@@ -10,6 +10,7 @@ const SOUND_LABELS = {
 };
 
 const TEXT_RULES = [
+    ['.supporter-perk:has(> img[src$="/supporter-perk-duo.png"])', /^play\s+$/, ''],
     ['#notifications .notification > p, #notifications > div > p', /^the sound effects could not be loaded due to an error: (.+)$/,
         (_, reason) => reason === 'failed to fetch' ? '효과음 파일을 내려받지 못했어요.' : '효과음을 불러오지 못했어요. (' + reason + ')'],
     ['#about_line', /^BY\s+$/, '제작 '],
@@ -42,7 +43,9 @@ const TEXT_RULES = [
     ['#dirtyflag_net', /^RIBBON'D$/, '재연결됨'],
     ['#dirtyflag_net', /^BAD$/, '연결 불안정'],
     ['#spectate .keystone', /^LIVE$/, '실시간'],
-    ['#data_spectate', /^ PLAYERS$/, '명'],
+    ['#replaytools_timestamp > span', /^frame (\d+)$/i, '프레임 $1'],
+    ['.ig_chat_message.system > p', /^Now spectating ([\w-]+)$/, '$1 관전 중'],
+    ['.ig_chat_message.system > p', /^Now targeting ([\w-]+)$/, '$1 조준 중'],
     ['#waitstate_next', /^NEXT POINT IN $/, '다음 라운드까지 '],
     ['#waitstate_next', /^VICTORY IN $/, '승리까지 '],
     ['#replaytools_seekbar_tip .seekbar_tip_issue', /^(\d+) faults?$/, '실수 $1회'],
@@ -63,9 +66,6 @@ const TEXT_RULES = [
     ['#league_ticker', /^(\d+) GAMES? WON$/, '$1승'],
     ['#social_bottom_online', /^([\d,. ]+) ONLINE$/, '$1명 온라인'],
     ['#social_top_sessiontime', /^(.+) this session$/, '접속 시간 $1'],
-    ['#data_spectate', /^spectating $/, '관전 중 · '],
-    ['#following_spectate', /^following $/, '따라가는 중 · '],
-    ['#following_spectate', /^waiting for $/, '기다리는 중 · '],
 ];
 
 const ACCOUNT_MESSAGES = [

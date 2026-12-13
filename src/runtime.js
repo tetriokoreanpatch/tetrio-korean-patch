@@ -27,7 +27,7 @@ const USER_CONTENT = [
     MEDIA_CONTENT, '.quickjoin > span',
     '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed))',
     '.banreason .context', '.tetra_pop[data-username]',
-    '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span',
+    '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span', '#data_replay span',
     '.chat_embed_ally > span', '.notification.snotifydm p', '.inline_self',
     '.rssp_username', '.rssp_username_longduo', '#pair_name_p1', '#pair_name_p2',
     '#waitstate_a_username', '#waitstate_b_username', '.tetra_modal > .avatar + h2',
@@ -86,6 +86,8 @@ function translateText(node) {
     const parent = node.parentElement;
     // 시계나 점수처럼 매 프레임 바뀌는 숫자와 이미 번역된 한글은 건너뜁니다.
     if (!parent || !/[a-zA-Z?]/.test(node.data) || parent.closest(USER_CONTENT)) return;
+    // 관전 문구를 조각별로 바꾸면 어순과 닉네임 구분이 사라집니다.
+    if (parent.childElementCount && parent.matches('#data_replay, #data_spectate, #following_spectate')) return;
     let value = translateLabel(parent, node.data);
     if (parent.matches('#ttsdtc_dialog p > b')) {
         value = node.data.replace(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})(?:st|nd|rd|th)$/,
@@ -147,6 +149,14 @@ function translatePhrases(element) {
     const children = parts.map((value, i) => i % 2 ? nodes[Number(value)] : value);
     // 잘못된 번역으로 링크가 사라지거나 두 번 들어가지 않도록 검사합니다.
     if (parts.length !== 2 * nodes.length + 1 || !nodes.every(node => children.includes(node))) return;
+    // 솔로 리플레이의 두 번째 칸만 모드명입니다. 대전에서는 양쪽 모두 닉네임입니다.
+    if (element.id === 'data_replay' && original === 'watching {{0}} play {{1}}') {
+        const mode = nodes[1];
+        if (mode.matches('span') && !mode.childElementCount) {
+            const label = lookup(TRANSLATIONS, mode.textContent);
+            if (label !== mode.textContent) mode.textContent = label;
+        }
+    }
     element.replaceChildren(...children.filter(Boolean));
 }
 

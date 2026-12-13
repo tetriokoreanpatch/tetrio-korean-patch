@@ -143,7 +143,7 @@ test('keeps inline buttons, countries, chat names and animated card letter nodes
     assert.equal(await page.locator('.zsrnc > span').count(), 9);
     assert.equal(await page.textContent('.electron_jump'), 'TETRIO 데스크톱에서 열기');
     assert.equal(await page.locator('.cheeky').count(), 1);
-    assert.equal(await page.textContent('#data_spectate'), '관전 중 · JOIN VS PLAY');
+    assert.equal(await page.textContent('#data_spectate'), 'JOIN VS PLAY 관전 중');
     assert.equal(await page.getAttribute('.leveltag','title'), '다음 레벨까지 45% 진행');
     assert.equal(await page.textContent('#roomprepare_detail'), '3 / 5명 준비 완료');
 });
@@ -198,4 +198,58 @@ test('distinguishes season notices, match intros, rank status and technical erro
         el.textContent = 'the sound effects could not be loaded due to an error: decoder e12';
     });
     assert.equal(await page.textContent('#notifications p'), '효과음을 불러오지 못했어요. (decoder e12)');
+});
+
+test('replay headings preserve names, mode styling and round glyphs', async t => {
+    const page = await fixture(t, `
+        <div id="data_replay">watching <span>PLAY</span> play <span>CUSTOM GAME</span></div>
+        <div id="data_spectate">spectating <span>ZEN &amp; SEARCH</span></div>
+        <div id="following_spectate">following <b>HOLD</b></div>
+        <div class="ig_chat_message system"><p>Now spectating JOIN</p></div>
+        <div class="ig_chat_message chat_message"><p>Now spectating JOIN</p></div>`);
+    const replay = page.locator('#data_replay');
+    assert.equal(await replay.textContent(), 'PLAY 님의 사용자 지정 게임 관전 중');
+    assert.equal(await page.textContent('#data_spectate'), 'ZEN & SEARCH 관전 중');
+    assert.equal(await page.textContent('#following_spectate'), 'HOLD 따라가는 중');
+    assert.equal(await page.textContent('.system p'), 'JOIN 관전 중');
+    assert.equal(await page.textContent('.chat_message p'), 'Now spectating JOIN');
+    await replay.evaluate(el => {
+        el.innerHTML = 'watching <span>ZEN</span> VS <span>PLAY</span>, round <span>2</span>äÓ';
+        window.players = [...el.children];
+        document.querySelector('#data_spectate').innerHTML = 'spectating <span>25</span> PLAYERS';
+        document.querySelector('#following_spectate').innerHTML = 'waiting for <b>BACK</b>';
+    });
+    assert.equal(await replay.textContent(), 'ZEN VS PLAY 라운드 2äÓ 관전 중');
+    assert.ok(await replay.evaluate(el => window.players.every((player, i) => player === el.children[i])));
+    assert.equal(await page.textContent('#data_spectate'), '25명 관전 중');
+    assert.equal(await page.textContent('#following_spectate'), 'BACK 기다리는 중');
+    await replay.evaluate(el => { el.innerHTML = 'watching <span>JOIN</span> VS <span>BLITZ</span>'; });
+    assert.equal(await replay.textContent(), 'JOIN VS BLITZ 관전 중');
+    await replay.evaluate(el => { el.innerHTML = 'watching <span>HOME</span> play <span>ZEN</span>'; });
+    assert.equal(await replay.textContent(), 'HOME 님의 젠 관전 중');
+});
+
+test('frame numbers update only on the replay clock, including rewind and reset', async t => {
+    const page = await fixture(t, `
+        <div id="replaytools_timestamp">0:00.000<span>frame 0</span></div>
+        <div id="now_playing"><span>frame 0</span></div>
+        <p>FRAME 1256</p>`);
+    const time = page.locator('#replaytools_timestamp');
+    assert.equal(await time.textContent(), '0:00.000프레임 0');
+    for (const frame of ['frame 1256', 'FRAME 1257', 'frame 1234567', 'frame 1', 'frame 0']) {
+        await time.evaluate((el, value) => { el.innerHTML = '0:20.950<span>' + value + '</span>'; }, frame);
+        assert.equal(await time.textContent(), '0:20.950프레임 ' + frame.split(' ')[1]);
+    }
+    assert.equal(await page.textContent('#now_playing'), 'frame 0');
+    assert.equal(await page.textContent('p'), 'FRAME 1256');
+});
+
+test('limits custom time and supporter play to their own controls', async t => {
+    const page = await fixture(t, `
+        <div id="custom_content_container"><label class="room_config_label">time</label><i data-index="objective_time"></i></div>
+        <div class="supporter-perk"><img src="/res/supporter-perk-duo.png">play <span>DUO QUICK PLAY</span>, a co-op quick play climb (only one player needs supporter)</div>
+        <p> play </p>`);
+    assert.equal(await page.textContent('label'), '시간');
+    assert.equal(await page.textContent('.supporter-perk'), '듀오 빠른 플레이에서 함께 탑 오르기 (한 명만 서포터여도 돼요)');
+    assert.equal(await page.textContent('p'), ' play ');
 });
