@@ -6,6 +6,8 @@ from runpy import run_path
 from sys import argv
 from urllib.request import urlopen
 
+from condensed import build_condensed
+
 # Reuse the same Hangul-only subset, naming and metrics code as HUN and PFW.
 build = run_path(str(Path(__file__).with_name('web-fonts.py')))['build']
 base = ('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/'
@@ -34,22 +36,17 @@ def ui_charset():
     return chars
 
 
-def build_condensed(data, weight, scale, lift, chars):
-    # Measured CC/C advance ratio in both weights is ~0.804. Both cap
-    # heights are 0.67 em. Match CC's 975/-255 line box in the Korean em.
-    output = f'config-condensed-{weight.lower()}-ko.woff2'
-    build(data, 'StackConfigCondensedKR' + weight, output,
-          (scale * .804, 0, 0, scale, 0, lift), (1997, 522, 0, 1372), charset=chars)
-    print(output)
-
-
 if __name__ == '__main__':
     chars = ui_charset()
     for weight, expected, output, scale, lift, metrics in faces:
+        source = Path(__file__).resolve().parents[1] / 'fonts' / output
+        if argv[1:] == ['--condensed-only']:
+            build_condensed(source, weight, chars)
+            continue
         name = 'PretendardJP-' + weight + '.woff2'
         data = (Path(argv[1]) / name).read_bytes() if len(argv) > 1 else urlopen(base + name, timeout=60).read()
         if sha256(data).hexdigest() != expected:
             raise ValueError('Unexpected font: ' + name)
         build(data, 'StackConfigKR' + weight, output, (scale, 0, 0, scale, 0, lift), metrics)
         print(output)
-        build_condensed(data, weight, scale, lift, chars)
+        build_condensed(source, weight, chars)

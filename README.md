@@ -101,7 +101,7 @@ node scripts/check-game.mjs /path/to/tetrio.js
 
 Config Regular와 Bold의 CSS 굵기는 게임에서 각각 500과 900입니다. 한글도 같은 두 단계에 등록합니다. `C, sans-serif`처럼 대체 글꼴이 이어져도 같은 조합을 씁니다.
 
-Config Condensed에서는 일반 Config와 한글 높이와 기준선을 맞추고, 두 영문 서체의 폭 비율에 맞춰 글자와 글자 간격을 가로로만 줄였습니다. 소셜 창에서 C와 CC의 선택은 게임이 담당합니다. 내 상태와 친구 상태는 문장 단위로 번역하며 상태 아이콘의 위치와 모드명 강조를 보존합니다.
+Config Condensed용 한글은 일반 Config용 한글의 높이와 기준선을 유지하면서 전진 폭을 80.4%로 줄입니다. 세로획 양쪽 윤곽을 한 쌍으로 옮기고, 사선과 곡선은 방향에 맞춰 두께를 보정합니다. 받침처럼 획이 가까운 곳에서는 남은 공간에 맞춰 획의 위치를 조정합니다. 소셜 창에서 C와 CC의 선택은 게임이 담당합니다. 내 상태와 친구 상태는 문장 단위로 번역하며 상태 아이콘의 위치와 모드명 강조를 보존합니다.
 
 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
 
@@ -121,6 +121,16 @@ npm test
 메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 기존 패치가 사용하던 Orbit Regular 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `Orbit-Regular.woff2` 경로를 지정할 수도 있습니다.
 
 Config와 Config Condensed용 한글 글꼴은 같은 가상 환경에서 `python scripts/config-fonts.py`로 생성합니다. Pretendard JP v1.3.9의 원본 해시를 확인한 뒤 각각 두 굵기를 만듭니다. 파일이 이미 있다면 `PretendardJP-Medium.woff2`와 `PretendardJP-Bold.woff2`가 있는 폴더를 인수로 넘겨도 됩니다. CC에는 UI 소스에 쓰인 한글과 호환 자모만 담으므로 CC 문구에 새 음절을 추가할 때 글꼴을 다시 생성하세요. 글꼴을 바꾼 뒤에는 확장 프로그램과 PLUS 패키지를 다시 빌드하세요.
+
+저장소에 있는 일반 C용 글꼴로 CC만 다시 만들고 검사할 수도 있습니다.
+
+```sh
+python scripts/config-fonts.py --condensed-only
+python tests/condensed_test.py
+npm test
+```
+
+설치용 한글 글꼴은 `python scripts/export-condensed.py dist/stack-kr`로 생성합니다. Stack KR Condensed는 폭 80.4%의 고정판이고 Stack KR Width는 `wdth` 축을 80.4부터 100까지 조절하는 가변판입니다. 각각 Medium과 Bold로 나뉘며 현대 한글 11,172음절과 호환 자모 52자를 담습니다. 영문, 숫자와 공백은 함께 쓰는 글꼴에 맡깁니다. 재배포할 때는 생성된 OFL.txt를 함께 제공합니다. 게임에는 UI에 필요한 부분만 추린 WOFF2가 포함되어 따로 설치할 필요가 없습니다.
 
 한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts), JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit), 길형진의 [Pretendard JP](https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp)를 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
 
