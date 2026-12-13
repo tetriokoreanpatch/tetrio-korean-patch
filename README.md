@@ -80,7 +80,7 @@ npm run --silent audit:ui -- /path/to/index.html /path/to/tetrio.js /path/to/tet
 
 ## 한글 렌더링과 라이선스
 
-메뉴는 HUN, 채팅은 PFW에 맞춰 한글의 크기와 기준선을 조정하고 영문과 숫자는 기존 글꼴로 표시합니다. 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
+메뉴는 HUN, 채팅은 기존 Orbit Regular를 유지한 채 PFW에 맞춰 한글의 크기와 기준선을 조정하고 영문과 숫자는 기존 글꼴로 표시합니다. 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
 
 게임 중 문구에 새 한글이 들어가면 Python 가상 환경에서 다음 순서로 글꼴을 다시 생성하세요.
 
@@ -91,8 +91,8 @@ python TETRIO_KOFONT_GENERATOR/kor_gen.py
 npm test
 ```
 
-메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 나눔고딕코딩 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `NanumGothicCoding-Bold.ttf` 경로를 지정할 수도 있습니다.
+메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 기존 패치가 사용하던 Orbit Regular 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `Orbit-Regular.woff2` 경로를 지정할 수도 있습니다.
 
-한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts)와 NHN의 [나눔고딕코딩](https://github.com/google/fonts/tree/main/ofl/nanumgothiccoding)을 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
+한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts)와 JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit)을 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
 
 TETR.IO, TETR.IO 로고, TETRA LEAGUE, OSK와 OSK 로고는 OSK의 상표입니다.

@@ -114,6 +114,19 @@ test('keeps the client warning visible and limits bundled fonts to Korean text',
     }
 });
 
+test('chat renders Hangul with Orbit Regular and leaves Latin text to the game', async t => {
+    const page = await fixture(t, '<div class="chat_message"><p>GG! 한글 ㅋㅋ</p></div>');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const session = await page.context().newCDPSession(page);
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const { root } = await session.send('DOM.getDocument');
+    const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.chat_message p' });
+    const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
+    assert.deepEqual(fonts.filter(font => font.isCustomFont).map(font => [font.postScriptName, font.glyphCount]),
+        [['OrbitAlignedKR-Regular', 4]]);
+});
+
 test('keeps inline buttons, countries, chat names and animated card letter nodes', async t => {
     const letters = [...'LAST STAND'].map(char => char === ' ' ? '<span class="zsrnsp"></span>' :
         '<span class="zsrnc"><span>' + char + '</span></span>').join('');
