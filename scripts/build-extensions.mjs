@@ -6,7 +6,6 @@ import { bundledFilter, bundledUI } from './bundle-filter.mjs';
 const root = join(import.meta.dirname, '..');
 const common = {
     'translate.js': Buffer.from(await bundledUI()),
-    'icon.png': await readFile(join(root, 'extensions/icon.png')),
     'OFL.txt': await readFile(join(root, 'fonts/OFL.txt')),
 };
 
@@ -14,6 +13,13 @@ for (const browser of ['chrome', 'firefox']) {
     const input = join(root, 'extensions', browser);
     const dir = join(root, 'dist', browser);
     const files = { ...common, 'manifest.json': await readFile(join(input, 'manifest.json')) };
+    const icon = await readFile(join(browser === 'chrome' ? input : join(root, 'extensions'), 'icon.png'));
+    const size = browser === 'chrome' ? 128 : 512;
+    if (icon.readUInt32BE(16) !== size || icon.readUInt32BE(20) !== size ||
+        JSON.parse(files['manifest.json']).icons[size] !== 'icon.png') {
+        throw new Error(browser + ' 아이콘 크기와 manifest.json을 확인하세요.');
+    }
+    files['icon.png'] = icon;
     if (browser === 'chrome') {
         const source = await readFile(join(root, 'tetrioplus.js'), 'utf8');
         const end = source.indexOf('function registerKoreanFilters(');

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TETR.IO PLUS 한국어 패치 · Desktop v11</title>
+<style>
+:root{color-scheme:dark;--accent:#8bf7cf;--muted:#b9c5d3;--line:#343e51}
+*{box-sizing:border-box}
+body{margin:0;background:#10141d;color:#f3f6fb;font:16px/1.6 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:660px;margin:auto;padding:clamp(28px,7vh,80px) 24px 38px}
+header{display:flex;align-items:center;gap:12px;text-transform:uppercase;font-weight:750;letter-spacing:.08em;font-size:14px;color:var(--accent)}
+header svg{width:28px;fill:currentColor}
+h1{margin:18px 0 6px;font-size:clamp(28px,5vw,40px);letter-spacing:-.04em;line-height:1.25}
+p{margin:8px 0;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:4px}
+section{margin:24px 0 20px;background:#1a2130;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,24px)}
+label{font-weight:700}
+section p{font-size:14px}
+input{display:block;width:100%;min-width:0;margin:16px 0 12px;background:#10151f;border:1px solid #45546c;border-radius:9px;padding:8px;color:var(--muted);font:inherit}
+input::file-selector-button{background:#2d3b52;border:0;border-radius:6px;color:white;padding:10px 16px;margin-right:14px;font:inherit;cursor:pointer}
+input::file-selector-button:hover{background:#415777}
+#status{min-height:24px;margin-bottom:16px}
+#status[data-state=error]{color:#ffb5ab}
+#status[data-state=ok]{color:var(--accent)}
+#save{display:block;background:var(--accent);color:#10221f;padding:12px;text-decoration:none;text-align:center;font-weight:750;border-radius:9px}
+#save[aria-disabled=true]{background:#303b4e;color:#b5bfd1;cursor:not-allowed}
+:focus-visible{outline:3px solid #b4d1ff;outline-offset:4px}
+aside,details{font-size:14px;color:var(--muted)}
+strong{color:white}
+details{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+summary{cursor:pointer}
+code{overflow-wrap:anywhere;color:#d9e5f6;font-size:14px}
+details code{display:block;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M1 1h12v12H1zM17 1h12v12H17zM1 17h12v12H1zM21 17h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></svg>TETR.IO PLUS 0.28.5 · Desktop v11</header>
+<h1>한국어 패치 파일 만들기</h1>
+<p>이 브라우저 안에서만 파일을 처리합니다. 원본을 수정하거나 서버로 전송하지 않습니다.</p>
+<section aria-label="원본 선택 및 결과 저장">
+<label for="source">PLUS 원본 app.asar 선택</label>
+<p><a href="https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-0.28.5-tetrio-v11" target="_blank" rel="noopener noreferrer">GitLab에서 PLUS 원본 받기 ↗</a> · ZIP을 풀고 그 안의 파일을 선택하세요.</p>
+<input id="source" type="file" accept=".asar" aria-describedby="status">
+<p id="status" role="status" aria-live="polite">원본을 선택하면 두 파일의 SHA-256을 확인합니다.</p>
+<a id="save" download="app.asar" aria-disabled="true">app.asar 저장</a>
+</section>
+<aside><strong>Desktop v11 전용</strong> · v10에는 적용할 수 없습니다. 앱을 완전히 종료하고 설치 폴더의 기존 <code>app.asar</code>를 다른 폴더에 백업하세요. 저장한 파일의 이름을 <code>app.asar</code>로 맞춰 교체하고, 문제가 생기면 백업본을 복원하세요.</aside>
+<details><summary>파일 검증 정보</summary>
+<p>PLUS 원본 SHA-256<code id="original"></code></p>
+<p>한국어 패치 적용 후 SHA-256<code id="result"></code></p>
+</details>
+<noscript>파일을 처리하려면 JavaScript가 필요합니다.</noscript>
+</main>
+<script type="application/json" id="patch">@@RECIPE@@</script>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const recipe = JSON.parse(get('patch').textContent);
+const picker = get('source'), save = get('save'), statusLine = get('status');
+get('original').textContent = recipe.originalHash;
+get('result').textContent = recipe.resultHash;
+
+function statusMessage(message, state = '') {
+    statusLine.dataset.state = state;
+    statusLine.textContent = message;
+}
+async function digest(data) {
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+function literal(text) {
+    const binary = atob(text);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+function reset() {
+    if (save.hasAttribute('href')) URL.revokeObjectURL(save.href);
+    save.removeAttribute('href');
+    save.setAttribute('aria-disabled', 'true');
+}
+picker.addEventListener('change', async () => {
+    reset();
+    const file = picker.files[0];
+    if (!file) return statusMessage('PLUS 원본을 선택하세요.');
+    const mismatch = '원본이 일치하지 않습니다. PLUS 0.28.5의 Desktop v11용 ZIP에서 추출한 app.asar를 선택하세요.';
+    if (file.size !== recipe.size) return statusMessage(mismatch, 'error');
+    if (!globalThis.crypto?.subtle) return statusMessage('HTML을 내려받아 최신 Chrome 또는 Firefox에서 직접 열어 주세요.', 'error');
+    picker.disabled = true;
+    try {
+        statusMessage('원본을 확인하고 있습니다…');
+        const source = new Uint8Array(await file.arrayBuffer());
+        if (await digest(source) !== recipe.originalHash) return statusMessage(mismatch, 'error');
+        statusMessage('패치 적용 후 파일을 확인하고 있습니다…');
+        const parts = recipe.parts.map(p => Array.isArray(p) ? source.subarray(p[0], p[0] + p[1]) : literal(p));
+        const result = new Blob(parts, { type: 'application/octet-stream' });
+        if (await digest(await result.arrayBuffer()) !== recipe.resultHash) {
+            return statusMessage('결과가 일치하지 않습니다. 패치 도구를 다시 받아 주세요.', 'error');
+        }
+        save.href = URL.createObjectURL(result);
+        save.setAttribute('aria-disabled', 'false');
+        statusMessage('검증 완료. 아래 버튼을 눌러 한국어 패치 파일을 저장하세요.', 'ok');
+    } catch {
+        reset();
+        statusMessage('파일을 읽거나 처리할 수 없습니다. 원본을 다시 선택하세요.', 'error');
+    } finally {
+        picker.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

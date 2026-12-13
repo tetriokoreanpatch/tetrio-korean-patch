@@ -6,20 +6,22 @@
 
 ## 설치 방법
 
-2026년 12월 13일에 확인한 배포 파일과 이 저장소에서 직접 빌드하는 개발 버전은 다음과 같습니다.
-
-| 환경 | 공개 배포판 | 개발 버전 |
+| 환경 | 설치 경로 | 이번 빌드 |
 | --- | --- | --- |
-| Chrome | [Chrome 웹 스토어 1.1](https://chromewebstore.google.com/detail/tetrio-%ED%95%9C%EA%B5%AD%EC%96%B4-%ED%8C%A8%EC%B9%98/nfaleldbahlmkaodadcjnklomgeefklc) | 1.2.0 · Chrome 111 이상 |
-| Firefox | [Firefox Add-ons 1.4.0](https://addons.mozilla.org/en-US/firefox/addon/tetr-io-한국어-패치/) | 1.5.0 |
-| TETR.IO PLUS | [한국어 패치 1.2.2](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/tag/1.2.2) · 데스크톱 v10 전용 | PLUS 0.28.5 · 데스크톱 v11용 |
+| Chrome | [Chrome 웹 스토어](https://chromewebstore.google.com/detail/tetrio-%ED%95%9C%EA%B5%AD%EC%96%B4-%ED%8C%A8%EC%B9%98/nfaleldbahlmkaodadcjnklomgeefklc) | 1.2.0 · Chrome 111 이상 |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tetr-io-한국어-패치/) | 1.5.0 · Firefox 121 이상 |
+| TETR.IO PLUS | [데스크톱 v11 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/) | 1.3.0 · PLUS 0.28.5 |
 
-**브라우저**에서는 위 스토어에서 확장 프로그램을 추가한 뒤 [TETR.IO](https://tetr.io/) 탭을 새로고침하세요. 패치를 두 개 이상 설치했다면 하나만 켜 두세요.
+**브라우저**에서는 스토어에서 설치한 뒤 [TETR.IO](https://tetr.io/) 탭을 새로고침하세요. 스토어 심사가 끝나기 전에는 이전 버전이 표시될 수 있습니다. 같은 브라우저에 여러 패치를 설치했다면 하나만 켜 두세요.
 
-**데스크톱**에서는 먼저 설정에서 앱 버전을 확인하세요. **v11에는 공개 배포판 1.2.2를 설치하지 마세요.** 브라우저용 패치를 사용하거나 아래 안내에 따라 v11용 파일을 직접 빌드하세요.
+### 데스크톱 v11 설치
 
-1. 앱을 완전히 종료하고 기존 `app.asar`를 다른 폴더에 백업하세요.
-2. 아래 경로의 파일을 해당 버전에 맞는 `app.asar`로 교체하고 앱을 실행하세요. 문제가 생기면 앱을 종료하고 백업한 파일을 복원하세요.
+**v10에는 [이전 버전 1.2.2](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/tag/1.2.2)를 사용하세요.** v10용과 v11용은 호환되지 않습니다.
+
+1. [TETR.IO PLUS 0.28.5의 데스크톱 v11 릴리스](https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-0.28.5-tetrio-v11)에서 `tetrio-plus_v0.28.5_for_desktop_v11.asar.zip`을 받아 압축을 풉니다.
+2. [한국어 패치 도구](https://tetriokoreanpatch.github.io/tetrio-korean-patch/plus/)에서 압축을 푼 PLUS 원본 `app.asar`를 선택하고 검증이 끝나면 새 파일을 저장합니다. 원본과 결과 파일의 SHA-256을 브라우저 안에서 확인합니다. 파일은 서버에 전송되지 않습니다.
+3. TETR.IO를 완전히 종료하고 설치 폴더의 기존 `app.asar`를 다른 곳에 백업합니다.
+4. 저장한 파일의 이름을 `app.asar`로 맞추고 아래 경로의 파일을 교체한 뒤 앱을 실행합니다. 문제가 생기면 앱을 종료하고 백업한 파일로 복원하세요.
 
 | 운영체제 | 기본 위치 |
 | --- | --- |
@@ -28,9 +30,15 @@
 
 PLUS에서 게임 중 한글만 보이지 않으면 직접 설정한 HUN 글꼴을 해제하고 다시 실행해 보세요. 사용자 지정 글꼴이 패치의 한글 글꼴보다 우선합니다.
 
+## 업데이트 방법
+
+- Chrome 1.2.0과 Firefox 1.5.0부터는 번역과 글꼴이 확장 프로그램 안에 들어 있습니다. 스토어에서 새 버전이 공개되면 브라우저의 자동 업데이트 설정에 따라 설치됩니다. GitHub에 소스를 올리는 것만으로는 스토어 버전이 바뀌지 않습니다.
+- PLUS 1.3.0은 [새 릴리스](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/latest)마다 해당 버전의 PLUS 원본으로 파일을 다시 만들고 교체하세요. 앱 업데이트 후에는 먼저 지원하는 데스크톱 버전을 확인하세요.
+- 기존 Firefox 1.4.0은 메뉴 번역과 글꼴을, 기존 PLUS 1.2.2는 패치 스크립트와 글꼴을 GitHub Pages에서 불러옵니다. Firefox 1.4.0에 내장된 게임 중 번역 코드와 데스크톱 앱 자체는 이 경로로 바뀌지 않습니다.
+
 ## 번역 범위
 
-개발 버전은 메뉴, 설정, 방, 기록, 도움말, 관전 및 리플레이 안내와 게임 중 카운트다운, 콤보, 층 이름, 부활 과제 등을 번역합니다. 사용자 이름과 일반 채팅 본문은 번역 대상에서 제외합니다. 번역과 한글 글꼴은 설치 파일에 함께 넣습니다.
+이번 빌드는 메뉴, 설정, 방, 기록, 도움말, 관전 및 리플레이 안내와 게임 중 카운트다운, 콤보, 층 이름, 부활 과제 등을 번역합니다. 사용자 이름과 일반 채팅 본문은 번역 대상에서 제외합니다. 번역과 한글 글꼴은 설치 파일에 함께 넣습니다.
 
 홀드, 다음, 리플레이 표시는 게임이 읽은 이미지에서 제목의 크기와 픽셀을 확인하고, 일치하는 부분에만 한글을 그려 다시 사용합니다. 기본 보드와 제니스 변형을 지원합니다. 듀오 보드의 빈 칸은 그대로 유지합니다. 새 이벤트나 사용자 지정 스킨에서 제목이 달라지면 원본을 사용합니다.
 
@@ -60,6 +68,14 @@ npm run build:plus -- /path/to/app.asar
 ```
 
 빌드 도구는 입력 파일의 SHA-256과 내부 구조를 확인하고 한국어 패치를 포함한 `dist/plus/app.asar`를 새로 만듭니다. 원본은 그대로 유지됩니다.
+
+### 배포용 패치 도구 생성
+
+위에서 빌드한 결과와 원본을 대조해 패치에 필요한 변경분만 HTML에 넣습니다. `plus/index.html`은 GitHub Pages와 오프라인 설치에 공통으로 쓰입니다.
+
+```sh
+node scripts/build-plus-offline.mjs /path/to/app.asar dist/plus/app.asar plus/index.html
+```
 
 ## 번역 수정과 검토
 
