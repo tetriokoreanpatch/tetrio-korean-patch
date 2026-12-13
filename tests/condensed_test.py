@@ -1,5 +1,6 @@
 """Run with python tests/condensed_test.py after rebuilding the WOFF2 files."""
 from pathlib import Path
+from runpy import run_path
 import unittest
 
 from fontTools.pens.pointInsidePen import PointInsidePen
@@ -59,8 +60,9 @@ class CondensedTest(unittest.TestCase):
 
     def test_bold_small_counters(self):
         font = TTFont(FONTS / 'config-condensed-bold-ko.woff2')
-        # Preserve the two upright stem widths while borrowing space.
-        for char, minimum, stems in [('메', 190, (198, 198)), ('옮', 165, (176, 179))]:
+        # A wider counter must not force the vowel or the adjacent final
+        # against the box. Guard both ends of the approved range.
+        for char, limits, stems in [('메', (145, 160), (172, 172)), ('옮', (105, 120), (147, 150))]:
             glyph = font['glyf'][font.getBestCmap()[ord(char)]]
             start = 0
             holes = []
@@ -74,22 +76,54 @@ class CondensedTest(unittest.TestCase):
                     holes.append(box)
             self.assertEqual(len(holes), 1)
             left, right = sorted({x for x, y in holes[0]})
-            self.assertGreaterEqual(right - left, minimum, char)
+            self.assertTrue(limits[0] <= right - left <= limits[1], char)
             xs = {x for x, y in glyph.coordinates}
             self.assertIn(left - stems[0], xs)
             self.assertIn(right + stems[1], xs)
+
+    def test_open_gaps(self):
+        font = TTFont(FONTS / 'config-condensed-bold-ko.woff2')
+        for char, left, right, minimum in [
+                ('메', 0, 1, 100), ('메', 3, 17, 70),
+                ('째', 3, 2, 60), ('째', 24, 36, 50)]:
+            coords = font['glyf'][font.getBestCmap()[ord(char)]].coordinates
+            self.assertGreaterEqual(coords[right][0] - coords[left][0], minimum, char)
+
+    def test_cluster_edges_in_full_master(self):
+        # These rare syllables are outside the web subset. Check the
+        # intersection between the left stem of ㅠ and the ㄴ below it.
+        build = run_path(str(FONTS.parent / 'scripts' / 'condensed.py'))
+        font = TTFont(FONTS / 'config-bold-ko.woff2')
+        cmap, glyf = font.getBestCmap(), font['glyf']
+        bar = glyf[cmap[ord('ㅣ')]]
+        for char in '뀭큕':
+            name = cmap[ord(char)]
+            g = glyf[name]
+            source = g.coordinates.copy()
+            advance = font['hmtx'][name][0]
+            xs = build['draw_condensed'](g, advance, bar.xMax - bar.xMin)
+            for i, x in enumerate(xs):
+                g.coordinates[i] = x, source[i][1]
+            build['balance_cluster'](g, char, source, round(advance * build['WIDTH']))
+            build['separate_tips'](g, char)
+            edges = [(x, min(y, v), max(y, v)) for (x, y), (u, v)
+                     in zip(g.coordinates, list(g.coordinates)[1:]) if x == u]
+            for i, (x, lo, hi) in enumerate(edges):
+                for u, bottom, top in edges[:i]:
+                    if max(bottom, lo) < min(top, hi):
+                        self.assertNotEqual(x, u, char)
 
     def test_bold_diagonal(self):
         font = TTFont(FONTS / 'config-condensed-bold-ko.woff2')
         glyph = font['glyf'][font.getBestCmap()[ord('째')]]
         # A 200-unit transect through the descending leg of ㅉ. The first
-        # condensed version covered 146 units. Probe the true curves.
+        # pass closed the notch. Check both thinning and excess ink.
         ink = 0
         for i in range(200):
             pen = PointInsidePen(font['glyf'], (400 + .8 * i, 380 + .6 * i))
             glyph.draw(pen, font['glyf'])
             ink += pen.getResult()
-        self.assertTrue(165 <= ink <= 195, ink)
+        self.assertTrue(150 <= ink <= 165, ink)
 
 
 if __name__ == '__main__':

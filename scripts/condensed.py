@@ -177,50 +177,120 @@ def align_curves(glyph, target, groups, prev, following, stem):
                 groups[j] = groups[i]
 
 
-def open_counters(glyph, target, groups, advance):
-    """Borrow side space for boxed counters without thinning their uprights."""
+# Modern Hangul decomposition indices. Distinguish ㅆ from the two-part
+# clusters ㄳ ㄵ ㄶ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅄ, whose components compete for width.
+CLUSTERS = {3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18}
+PAIRED_VOWELS = {1, 3, 5, 7, 10, 15}  # ㅐ ㅒ ㅔ ㅖ ㅙ ㅞ
+
+
+def final_cluster(glyph, char):
+    """Locate a white band separating the entire final from the initial and vowel."""
     coords = glyph.coordinates
-    hi = round(advance * WIDTH)
+    if char in 'ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ':
+        return range(len(coords))
+    if not 0xAC00 <= ord(char) <= 0xD7A3 or (ord(char) - 0xAC00) % 28 == 0:
+        return ()
+    spans = []
     first = 0
     for end in glyph.endPtsOfContours:
-        box = range(first, end + 1)
+        indices = range(first, end + 1)
+        ys = [coords[i][1] for i in indices]
+        spans.append((min(ys), max(ys), indices))
         first = end + 1
-        if len(box) != 4 or any(not glyph.flags[i] & 1 for i in box):
-            continue
-        corners = [coords[i] for i in box]
-        if len({x for x, y in corners}) != 2 or len({y for x, y in corners}) != 2:
-            continue
-        if sum(x * v - y * u for (x, y), (u, v) in zip(corners, corners[1:] + corners[:1])) <= 0:
-            continue
-        left, right = min(box, key=target.__getitem__), max(box, key=target.__getitem__)
-        a, b = groups[left], groups[right]
-        width = target[right] - target[left]
-        if width >= 204 or a == b or {groups[i] for i in box} != {a, b}:
-            continue
-        # Keep enough side bearing even if the rest of the glyph is sparse.
-        room_l = max(0, min(target[i] for i, g in enumerate(groups) if g == a) - 32)
-        room_r = max(0, hi - 32 - max(target[i] for i, g in enumerate(groups) if g == b))
-        # Prefer the side where no other component competes for space.
-        bottom = min(coords[i][1] for i in box) - 125
-        top = max(coords[i][1] for i in box) + 125
-        lo = min(target[i] for i, g in enumerate(groups) if g == a)
-        hi_box = max(target[i] for i, g in enumerate(groups) if g == b)
-        prior = [target[i] for i, (_, y) in enumerate(coords)
-                 if bottom <= y <= top and groups[i] not in (a, b)]
-        l_blocked = any(0 < lo - x < 155 for x in prior)
-        r_blocked = any(0 < x - hi_box < 155 for x in prior)
-        if l_blocked != r_blocked:
-            if l_blocked:
-                room_l = min(room_l, max(12, 204 - width - room_r))
-            else:
-                room_r = min(room_r, max(12, 204 - width - room_l))
-        amount = min(204 - width, room_l + room_r)
-        left_shift = max(amount - room_r, min(room_l, amount // 2))
-        for i, group in enumerate(groups):
-            if group == a:
-                target[i] -= left_shift
-            if group == b:
-                target[i] += amount - left_shift
+    top = -1000
+    cuts = []
+    for bottom, high, indices in sorted(spans, key=lambda r: r[0]):
+        if bottom >= top and 325 < top < 700:
+            cuts.append((abs((bottom + top) / 2 - 550), top))
+        top = max(high, top)
+    if not cuts:
+        # In ㄶ/ㅀ the cap of ㅎ sometimes rises beside the initial.
+        # A descending ㅜ may even join the final in the same contour.
+        # Include complete low contours, and keep the shared upright
+        # vertical by leaving both its endpoints on the same master.
+        lower = set()
+        for bottom, high, indices in spans:
+            if high <= 710 and bottom < 450:
+                lower.update(indices)
+            elif bottom < 100:
+                lower.update(i for i in indices if coords[i][1] <= 610)
+                for i in indices:
+                    j = i + 1 if i + 1 < indices.stop else indices.start
+                    if (coords[i][1] <= 610) != (coords[j][1] <= 610):
+                        lower.discard(i)
+                        lower.discard(j)
+        return lower
+    edge = min(cuts)[1]
+    return [i for _, high, indices in spans if high <= edge for i in indices]
+
+
+def balance_cluster(glyph, char, original, width):
+    """Relax stem compensation locally where the narrow master gets crowded.
+
+    Blend whole contours, never individual coordinates selected by height.
+    The unexpanded reference has the original proportions at the same
+    advance. A blend of .84 retains 1 - .84 * (1 - .804) of upright weight.
+    """
+    syllable = ord(char) - 0xAC00
+    jamo = char in 'ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ'
+    if not jamo and not 0 <= syllable < 11172:
+        return
+    compound = jamo or syllable % 28 in CLUSTERS
+    paired = not jamo and syllable // 28 % 21 in PAIRED_VOWELS
+    if not (compound or paired):
+        return
+    lower = set(final_cluster(glyph, char))
+    if not lower and not jamo and syllable % 28:
+        return
+    for i, (x, y) in enumerate(glyph.coordinates):
+        if i in lower:
+            amount = .84 if compound else 0
+        else:
+            amount = .68 if paired else 0
+        if amount:
+            u, v = original[i]
+            # Some source tips (e.g. 없) extend beyond the advance.
+            fitted = round(amount * (u * WIDTH) + (1 - amount) * x)
+            glyph.coordinates[i] = (min(width, max(0, fitted)),
+                                    round(amount * v + (1 - amount) * y))
+
+
+    if syllable >= 0 and syllable // 28 % 21 == 17 and syllable % 28 == 5:
+        # With ㅠ above ㄵ a downstroke of the vowel may coincide with
+        # the right edge of ㄴ after rounding. Reopen just the shared edge.
+        points = glyph.coordinates
+        for i in lower:
+            if i + 1 not in lower:
+                continue
+            x, y = points[i]
+            u, v = points[i + 1]
+            if x == u and 335 < y < 600 and v < 200:
+                if any(a == x and v < b < y for j, (a, b) in enumerate(points) if j not in lower):
+                    points[i], points[i + 1] = (x - 8, y), (u - 8, v)
+
+    if paired and syllable // 588 == 13:  # ㅉ beside a paired vowel
+        # The inner ends of the two horizontal caps can almost meet even
+        # after the uprights have been lightened. Trim the free ends only.
+        corners = {}
+        first = 0
+        points = glyph.coordinates
+        for end in glyph.endPtsOfContours:
+            for i in range(first, end + 1):
+                j = first if i == end else i + 1
+                if i in lower or not glyph.flags[i] & glyph.flags[j] & 1:
+                    continue
+                x, y = points[i]
+                u, v = points[j]
+                if x == u and 100 <= abs(v - y) <= 200:
+                    corners.setdefault((min(y, v), max(y, v)), []).append((x, i, j))
+            first = end + 1
+        for tips in corners.values():
+            tips.sort()
+            for (x, i, j), (u, k, l) in zip(tips, tips[1:]):
+                if points[i][1] > points[j][1] and points[k][1] < points[l][1] and 0 < u - x < 54:
+                    trim = min(13, (54 - (u - x)) // 2)
+                    for n in (i, j, k, l):
+                        points[n] = points[n][0] + (-trim if n in (i, j) else trim), points[n][1]
 
 
 def keep_spaces(glyph, target, groups, advance):
@@ -372,7 +442,6 @@ def draw_condensed(glyph, advance, stem):
             groups[b] = groups[a]
     fit_curves(glyph, target, groups, stem, prev, following)
     align_curves(glyph, target, groups, prev, following, stem)
-    open_counters(glyph, target, groups, advance)
     return keep_spaces(glyph, target, groups, advance)
 
 
@@ -479,10 +548,13 @@ def condense(font):
         if not g.numberOfContours:
             continue
         advance = widths[name][0]
+        original = g.coordinates.copy()
         xs = draw_condensed(g, advance, stem)
         for i, x in enumerate(xs):
             g.coordinates[i] = x, g.coordinates[i][1]
-        separate_tips(g, charset.get(name, ' '))
+        char = charset.get(name, ' ')
+        balance_cluster(g, char, original, round(advance * WIDTH))
+        separate_tips(g, char)
         g.recalcBounds(glyf)
         widths[name] = round(advance * WIDTH), g.xMin
     font['OS/2'].usWidthClass = 4
