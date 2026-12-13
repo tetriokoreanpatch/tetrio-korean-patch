@@ -1,0 +1,19 @@
+{
+  "manifest_version": 2,
+  "name": "TETR.IO 한국어 패치",
+  "version": "1.5.0",
+  "description": "TETR.IO 메뉴와 인게임 문구를 한국어로 표시합니다.",
+  "icons": { "512": "icon.png" },
+  "permissions": ["webRequest", "webRequestBlocking", "https://tetr.io/*"],
+  "content_scripts": [{
+    "matches": ["https://tetr.io/*"],
+    "js": ["translate.js"]
+  }],
+  "background": { "scripts": ["rewrite.js", "filter.js"] },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "korpatcher@example.com",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}

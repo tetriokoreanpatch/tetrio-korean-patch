@@ -1,1 +1,3 @@
-TETRIO_KOFONT_GENERATOR/hun1
+TETRIO_KOFONT_GENERATOR/hun1/
+node_modules/
+dist/

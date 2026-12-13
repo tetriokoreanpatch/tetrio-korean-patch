@@ -1,46 +1,98 @@
-<img width="64" alt="icon512" src="https://github.com/bicheondev/tetrio-translator/assets/44262309/e2e48695-4dc9-43bb-9573-aa5e6dc9c36a">
-
 # TETR.IO 한국어 패치
 
-![thu](https://github.com/user-attachments/assets/4a9afef9-62a1-400c-a32f-1483ef7b093a)
+[TETR.IO](https://tetr.io/)의 메뉴와 게임 중 안내를 한국어로 표시하는 비공식 패치입니다.
 
-``tetrio-korean-patch``는 온라인 스태커 게임 [TETR.IO](https://tetr.io/)의 영어 string을 한국어로 대체해 주는 프로그램입니다.
-
-## 다운로드
-
-### [다운로드 누리집](https://tetrio.framer.website)
+**[다운로드 및 설치 안내](https://bicheon.dev/tetrio/)** · [오역과 오류 제보](https://github.com/tetriokoreanpatch/tetrio-korean-patch/issues)
 
 ## 설치 방법
 
-<img width="4000" alt="#1" src="https://github.com/user-attachments/assets/77b44b37-b552-4fdc-9bb4-e8c55ef2bc14">
+2026년 12월 13일에 확인한 배포 파일과 이 저장소에서 직접 빌드하는 개발 버전은 다음과 같습니다.
 
-'Chrome 웹 스토어' > Chrome에 추가 > 확장 프로그램 설치 완료 후 TETR.IO 접속
+| 환경 | 공개 배포판 | 개발 버전 |
+| --- | --- | --- |
+| Chrome | [Chrome 웹 스토어 1.1](https://chromewebstore.google.com/detail/tetrio-%ED%95%9C%EA%B5%AD%EC%96%B4-%ED%8C%A8%EC%B9%98/nfaleldbahlmkaodadcjnklomgeefklc) | 1.2.0 · Chrome 111 이상 |
+| Firefox | [Firefox Add-ons 1.4.0](https://addons.mozilla.org/en-US/firefox/addon/tetr-io-한국어-패치/) | 1.5.0 |
+| TETR.IO PLUS | [한국어 패치 1.2.2](https://github.com/tetriokoreanpatch/tetrio-korean-patch/releases/tag/1.2.2) · 데스크톱 v10 전용 | PLUS 0.28.5 · 데스크톱 v11용 |
 
-<img width="4000" alt="#2" src="https://github.com/user-attachments/assets/6ba30579-16d6-40e2-8cd4-17a6c6a0993c">
+**브라우저**에서는 위 스토어에서 확장 프로그램을 추가한 뒤 [TETR.IO](https://tetr.io/) 탭을 새로고침하세요. 패치를 두 개 이상 설치했다면 하나만 켜 두세요.
 
-'Firefox Add-ons' > Firefox에 추가 > 부가 기능 설치 완료 후 TETR.IO 접속
+**데스크톱**에서는 먼저 설정에서 앱 버전을 확인하세요. **v11에는 공개 배포판 1.2.2를 설치하지 마세요.** 브라우저용 패치를 사용하거나 아래 안내에 따라 v11용 파일을 직접 빌드하세요.
 
-<img width="4000" alt="#3" src="https://github.com/user-attachments/assets/eb15a0bf-cf8c-415c-933e-600139b0366b">
+1. 앱을 완전히 종료하고 기존 `app.asar`를 다른 폴더에 백업하세요.
+2. 아래 경로의 파일을 해당 버전에 맞는 `app.asar`로 교체하고 앱을 실행하세요. 문제가 생기면 앱을 종료하고 백업한 파일을 복원하세요.
 
-### Windows
-'TETR.IO PLUS' > Assets란에서 'app.asar' 클릭하여 다운로드 > ``\AppData\Local\Programs\tetrio-desktop\resources``의 ``app.asar``을 다운로드 받은 것으로 대체 > TETR.IO 데스크톱 실행
+| 운영체제 | 기본 위치 |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\Programs\tetrio-desktop\resources\app.asar` |
+| macOS | 응용 프로그램에서 TETR.IO를 우클릭 → 패키지 내용 보기 → `Contents/Resources/app.asar` |
 
-### macOS
-'TETR.IO PLUS' > Assets란에서 'app.asar' 클릭하여 다운로드 > Applications 폴더에서 TETR.IO 우클릭 후 '패키지 내용 보기' 클릭 > ``/Contents/Resources``의 ``app.asar``을 다운로드 받은 것으로 대체 > TETR.IO 데스크톱 실행
+PLUS에서 게임 중 한글만 보이지 않으면 직접 설정한 HUN 글꼴을 해제하고 다시 실행해 보세요. 사용자 지정 글꼴이 패치의 한글 글꼴보다 우선합니다.
 
-## 발견된 문제점
+## 번역 범위
 
-1. 일부 번역에서 오역이 발생하거나, 한 장면에서 번역된 것이 맥락에 맞지 않는 다른 장면에 번역이 적용되어 이상한 문맥이 발생할 수 있습니다.
-2. 일부 번역되지 않은 string이 있을 수 있습니다.
-3. 아직 호버 설명이 번역되지 않았습니다.
-## 라이선스
+개발 버전은 메뉴, 설정, 방, 기록, 도움말과 게임 중 카운트다운, 콤보, 층 이름, 부활 과제 등을 번역합니다. 사용자 이름과 일반 채팅 본문은 번역 대상에서 제외합니다. 번역과 한글 글꼴은 설치 파일에 함께 넣습니다.
 
-### 웹폰트
+게임 업데이트로 화면 구조가 바뀌거나 서버에서 새 문구가 내려오면 영어가 남을 수 있습니다. 제보할 때는 이용 환경, 패치 버전, 화면을 여는 순서와 원문을 알려 주세요. 스크린샷에서는 개인 정보와 채팅 내용을 가려 주세요.
 
-- [한나체 Air](https://www.woowahan.com/fonts) by 우아한형제들
-- [D2 Coding](https://github.com/naver/d2codingfont) by NAVER (naver)
-- [Pretendard](https://github.com/orioncactus/pretendard) by Kil Hyung-jin (orioncactus)
+## 개발 버전 빌드
 
-### 상표
+저장소 루트에서 Node.js 22.12.0 이상과 npm을 사용하세요.
 
-TETR.IO, THE TETR.IO LOGO, TETRA LEAGUE, OSK, AND THE OSK LOGO ARE TRADEMARKS OF OSK.
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm test`는 브라우저용 패치를 빌드하고 자동 테스트를 실행합니다. 빌드만 하려면 `npm run build`를 실행하세요. `dist/`에 브라우저별 폴더와 ZIP 파일이 생깁니다.
+
+- **Chrome**에서 `chrome://extensions`를 열고 개발자 모드를 켠 뒤 **압축해제된 확장 프로그램을 로드합니다**에서 `dist/chrome/`을 선택하세요.
+- **Firefox**에서 `about:debugging#/runtime/this-firefox`를 열고 **임시 부가 기능 로드**에서 `dist/firefox/manifest.json`을 선택하세요. 브라우저를 다시 시작하면 임시 설치가 해제됩니다.
+
+### 데스크톱 v11
+
+[TETR.IO PLUS 0.28.5의 v11용 ASAR 압축 파일](https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-0.28.5-tetrio-v11)을 풀고 원본 `app.asar` 경로를 지정하세요.
+
+```sh
+npm run build:plus -- /path/to/app.asar
+```
+
+빌드 도구는 입력 파일의 SHA-256과 내부 구조를 확인하고 한국어 패치를 포함한 `dist/plus/app.asar`를 새로 만듭니다. 원본은 그대로 유지됩니다.
+
+## 번역 수정과 검토
+
+| 수정할 내용 | 소스 |
+| --- | --- |
+| 메뉴와 도움말 | `src/ko/*.json`, 도움말은 `tooltips.json` |
+| 숫자와 링크가 섞인 문장, 화면별 표현, 카드 이름 | `src/phrases.js`, `src/context.js`, `src/cards.js` |
+| 화면 변경 감지와 번역 제외 영역, 글꼴과 배치 | `src/runtime.js`, `src/interface.css` |
+| 게임 중 카운터, 효과, 층 이름, 시간 단위, 과제 | `src/game-ko/*.json`, 적용 규칙은 `src/game.js` |
+
+JSON 사전은 영어 원문을 키로 사용합니다. 키를 중복 없이 JavaScript의 `sort()` 순서로 정렬하고 두 칸씩 들여쓰세요. 루트의 `translate.js`와 `tetrioplus.js`는 기존 GitHub Pages 연동에도 쓰이는 생성 파일입니다. `src/`를 수정한 뒤 빌드해서 갱신하세요.
+
+로컬에 저장한 게임 파일에서 번역 후보를 찾으려면 빌드 후 다음 명령을 실행하세요.
+
+```sh
+npm run --silent audit:ui -- /path/to/index.html /path/to/tetrio.js /path/to/tetrio.css
+```
+
+`scripts/audit-ui.mjs`가 후보와 위치를 JSON으로 출력합니다. 식별자와 동적 문구도 포함될 수 있으므로 실제 표시 맥락을 확인하세요. 실행 중에만 나타나는 문구와 서버 응답은 이 검사만으로 확인하기 어렵습니다.
+
+## 한글 렌더링과 라이선스
+
+메뉴는 HUN, 채팅은 PFW에 맞춰 한글의 크기와 기준선을 조정하고 영문과 숫자는 기존 글꼴로 표시합니다. 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
+
+게임 중 문구에 새 한글이 들어가면 Python 가상 환경에서 다음 순서로 글꼴을 다시 생성하세요.
+
+```sh
+python -m pip install -r TETRIO_KOFONT_GENERATOR/requirements.txt
+node scripts/build-ui.mjs
+python TETRIO_KOFONT_GENERATOR/kor_gen.py
+npm test
+```
+
+메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 나눔고딕코딩 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `NanumGothicCoding-Bold.ttf` 경로를 지정할 수도 있습니다.
+
+한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts)와 NHN의 [나눔고딕코딩](https://github.com/google/fonts/tree/main/ofl/nanumgothiccoding)을 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
+
+TETR.IO, TETR.IO 로고, TETRA LEAGUE, OSK와 OSK 로고는 OSK의 상표입니다.

@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "TETR.IO 한국어 패치",
+  "version": "1.2.0",
+  "description": "한국어로 즐기는 TETR.IO",
+  "icons": {
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://tetr.io/*"
+      ],
+      "include_globs": [
+        "https://tetr.io/",
+        "https://tetr.io/?*",
+        "https://tetr.io/#*"
+      ],
+      "js": [
+        "ingame.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://tetr.io/*"
+      ],
+      "js": [
+        "translate.js"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "https://tetr.io/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "hangul",
+        "enabled": true,
+        "path": "fonts.json"
+      }
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "hun.fnt",
+        "hun.png"
+      ],
+      "matches": [
+        "https://tetr.io/*"
+      ]
+    }
+  ]
+}

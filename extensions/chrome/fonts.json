@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "action": { "type": "redirect", "redirect": { "extensionPath": "/hun.fnt" } },
+    "condition": {
+      "urlFilter": "|https://tetr.io/res/font/hun.fnt^",
+      "initiatorDomains": ["tetr.io"],
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 2,
+    "action": { "type": "redirect", "redirect": { "extensionPath": "/hun.png" } },
+    "condition": {
+      "urlFilter": "|https://tetr.io/res/font/hun.png^",
+      "initiatorDomains": ["tetr.io"],
+      "resourceTypes": ["image"]
+    }
+  }
+]

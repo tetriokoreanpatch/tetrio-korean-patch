@@ -1,0 +1,54 @@
+/* 한글 글리프만 추가하므로 영문과 특수 기호는 기존 글꼴로 표시됩니다. */
+@font-face {
+    font-family: HUN;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/menu-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
+@font-face {
+    font-family: StackChatKR;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/chat-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
+.chat_message, .notification.snotifydm p,
+#chat_input, #league_chat_input, #ingame_chat_input, #social_dm_input {
+    font-family: PFW, StackChatKR, sans-serif;
+}
+
+/* 클라이언트 경고의 표시 조건과 10초 타이머는 게임에 맡깁니다. */
+#sigliatrip_idiot_message, #performancemeter #performancemeter_sigliatrip,
+#config_account_supporter_bar {
+    font-family: C, HUN, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.resultslike .replayid::before { content: '리플레이 ID:'; }
+.player_count.room_count::before {
+    content: '방';
+    margin-right: .2em;
+    font-size: .6em;
+    color: #fffA;
+}
+.player_count.room_count::after, .player_count.room_count.singular::after { content: '개'; }
+.player_count.zen_count::before { content: '레벨'; }
+.tetra_topbutton.tb_unfriendbutton.tb_unfriending:hover::before { content: '다시 클릭해 확인'; }
+#deletion_spanner::before, #deletion_spanner::after { content: '삭제'; }
+#chatreplay_zenith.sent::after { content: '전송 완료!'; }
+.rc_switch_knob::before { content: '끔'; }
+input:checked + .rc_switch_knob::before { content: '켬'; }
+body.banstatus_silence :is(.scroller_block, .scroller_item).block_silenced::after { content: '채팅 이용 제한 중'; }
+body.banstatus_restrict :is(.scroller_block, .scroller_item).block_restricted::after { content: '이용 제한 중'; }
+body:is(.inpair, .matchmaking) :is(.scroller_block, .scroller_item).block_mm::after { content: '상대를 찾는 중'; }
+body.offline :is(.scroller_block, .scroller_item).block_offline::after { content: '오프라인 상태'; }
+body.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 계정'; }
+#zenith_deck_reversename .zsrnc > span,
+#zenith_deck_tryhold_new .zdtry_n { white-space: pre; }
+#zenith_deck_reversename .zsrnc:has(> span:empty) { margin: 0; }
+#zenith_deck_reversename:has(.zsrnc > span:empty) .zsrnsp,
+#zenith_deck_tryhold_new:has(.zdtry_n:empty) .zdtry_n_sp { width: 0; }
+.i18n_mono, .config_input, .scroller_input, .oob_modal input.mono_input,
+.oob_modal textarea, .oob_modal .quickjoin span, .resultslike .replayid,
+.room_config_item.mono, .radianceinfo_root {
+    font-family: PFW, StackChatKR, sans-serif;
+}
