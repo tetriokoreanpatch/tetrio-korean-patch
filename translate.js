@@ -329,7 +329,7 @@ const TRANSLATIONS = {
   "10PC": "올 클리어 10회",
   "20TSD": "T-스핀 더블 20회",
   "40 LINES games completed": "끝까지 플레이한 40줄 경기 수",
-  "A (poorly guarded) secret.": "쉿, (너도 알고 나도 아는) 비밀이에요.",
+  "A (poorly guarded) secret.": "쉿, (공공연한) 비밀이에요.",
   "A MODERN CLASSIC": "모던 클래식",
   "A display of power for those willing to bear its burden.": "그 무게를 기꺼이 짊어질 자만이 드러낼 수 있는 힘.",
   "A signature move worthy of being the first strike AND the calling card.": "첫 수만 봐도 누군지 알겠죠?",
