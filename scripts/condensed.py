@@ -537,6 +537,88 @@ def separate_tips(glyph, char, margin=8):
             coords[i], coords[j] = (left, top - shift), (right, top - shift)
 
 
+def horizontal_tips(glyph, width, limit):
+    """Find straight, exposed ends of horizontal strokes on each contour."""
+    coords = glyph.coordinates
+    first = 0
+    for end in glyph.endPtsOfContours:
+        tips = []
+        for i in range(first, end + 1):
+            j = i + 1 if i < end else first
+            x, y = coords[i]
+            u, v = coords[j]
+            if x != u or not 90 <= abs(y - v) <= 210:
+                continue
+            # Clockwise outer contour. A left end points upward.
+            sign = 1 if v > y else -1
+            gap = x if sign == 1 else width - x
+            if gap >= limit:
+                continue
+            a = i - 1 if i > first else end
+            b = j + 1 if j < end else first
+            if not all(glyph.flags[k] & 1 for k in (a, i, j, b)):
+                continue
+            if coords[a][1] != y or coords[b][1] != v:
+                continue
+            arm = min(sign * (coords[k][0] - x) for k in (a, b))
+            if arm > 0:
+                tips.append((i, j, sign, gap, arm))
+        if tips:
+            yield tips
+        first = end + 1
+
+
+def balance_bearings(glyph, char, width):
+    """Share spare room across a syllable, without changing its advance."""
+    if not '가' <= char <= '힣':
+        return
+    coords = glyph.coordinates
+    left, right = glyph.xMin, width - glyph.xMax
+    target = 44  # units per side in the 2048 em
+    vowel = (ord(char) - 0xAC00) // 28 % 21
+    missing = 2 * target - left - right
+    # If a translation cannot suffice, shorten just the tips of ㅏ, ㅑ
+    # and ㅘ by up to 10%. Keep both the stem and arm thickness intact.
+    if vowel in (0, 2, 9) and missing > 0 and right < target:
+        final = set(final_cluster(glyph, char))
+        for tips in horizontal_tips(glyph, width, target):
+            for i, j, sign, gap, arm in tips:
+                # The cap of ㅎ in a final ㄶ can resemble a third arm.
+                if i in final or j in final:
+                    continue
+                if sign == -1 and 108 < arm <= 260:
+                    pull = min(missing, target - gap, round(arm / 10), arm - 108)
+                    for k in (i, j):
+                        x, y = coords[k]
+                        coords[k] = x - pull, y
+        right = width - max(x for x, _ in coords)
+
+    # Preserve natural asymmetry where there is enough space on both sides.
+    margin = min(target, (left + right) // 2)
+    shift = max(margin - left, min(0, right - margin))
+    if shift:
+        coords.translate((shift, 0))
+
+    # Long bars of ㅗ, ㅛ, ㅜ, ㅠ and ㅡ meet adjacent arms (as in 사용).
+    # Only retract matching ends of the same bar, equally on both sides.
+    if vowel in (8, 12, 13, 17, 18):
+        limit = 66
+        for tips in horizontal_tips(glyph, width, limit):
+            ends = {sign: (i, j, min(arm - 120, round(.16 * arm), limit - gap))
+                    for i, j, sign, gap, arm in tips if arm >= 140}
+            if len(ends) != 2:
+                continue
+            a, b, left_limit = ends[1]
+            c, d, right_limit = ends[-1]
+            if coords[a][1] != coords[d][1] or coords[b][1] != coords[c][1]:
+                continue
+            pull = min(left_limit, right_limit, round(.027 * width))
+            for sign, (i, j, _) in ends.items():
+                for k in (i, j):
+                    x, y = coords[k]
+                    coords[k] = x + sign * pull, y
+
+
 def condense(font):
     glyf = font['glyf']
     widths = font['hmtx']
@@ -553,10 +635,13 @@ def condense(font):
         for i, x in enumerate(xs):
             g.coordinates[i] = x, g.coordinates[i][1]
         char = charset.get(name, ' ')
-        balance_cluster(g, char, original, round(advance * WIDTH))
+        width = round(advance * WIDTH)
+        balance_cluster(g, char, original, width)
         separate_tips(g, char)
         g.recalcBounds(glyf)
-        widths[name] = round(advance * WIDTH), g.xMin
+        balance_bearings(g, char, width)
+        g.recalcBounds(glyf)
+        widths[name] = width, g.xMin
     font['OS/2'].usWidthClass = 4
 
 

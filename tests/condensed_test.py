@@ -113,14 +113,52 @@ class CondensedTest(unittest.TestCase):
                     if max(bottom, lo) < min(top, hi):
                         self.assertNotEqual(x, u, char)
 
+    def test_spacing_preserves_compound_final(self):
+        # The cap on ㅎ ends just inside the right bearing of 얂.
+        # Only the two arms of ㅑ should change length.
+        build = run_path(str(FONTS.parent / 'scripts' / 'condensed.py'))
+        font = TTFont(FONTS / 'config-bold-ko.woff2')
+        glyph = font['glyf'][font.getBestCmap()[ord('얂')]]
+        cmap, glyf = font.getBestCmap(), font['glyf']
+        bar = glyf[cmap[ord('ㅣ')]]
+        advance = font['hmtx'][cmap[ord('얂')]][0]
+        width = round(advance * build['WIDTH'])
+        source = glyph.coordinates.copy()
+        xs = build['draw_condensed'](glyph, advance, bar.xMax - bar.xMin)
+        for i, x in enumerate(xs):
+            glyph.coordinates[i] = x, source[i][1]
+        build['balance_cluster'](glyph, '얂', source, width)
+        build['separate_tips'](glyph, '얂')
+        glyph.recalcBounds(glyf)
+        before = glyph.coordinates.copy()
+        final = build['final_cluster'](glyph, '얂')
+        build['balance_bearings'](glyph, '얂', width)
+        shifts = [x - a for (x, _), (a, _) in zip(glyph.coordinates, before)]
+        stable = {shifts[i] for i in final}
+        self.assertEqual(len(stable), 1)
+        self.assertEqual(sum(delta not in stable for delta in shifts), 4)
+
+    def test_syllable_spacing(self):
+        # Opposing edges in these pairs almost touched at the original
+        # advances. Test the blank strip between their bounding boxes.
+        for weight in ('medium', 'bold'):
+            font = TTFont(FONTS / f'config-condensed-{weight}-ko.woff2')
+            cmap, glyf = font.getBestCmap(), font['glyf']
+            for pair, minimum in [('마감', 60), ('바꿔', 80), ('사용', 80), ('찾았', 44)]:
+                first, second = (cmap[ord(c)] for c in pair)
+                blank = font['hmtx'][first][0] - glyf[first].xMax + glyf[second].xMin
+                self.assertGreaterEqual(blank, minimum, weight + ' ' + pair)
+
     def test_bold_diagonal(self):
         font = TTFont(FONTS / 'config-condensed-bold-ko.woff2')
         glyph = font['glyf'][font.getBestCmap()[ord('째')]]
         # A 200-unit transect through the descending leg of ㅉ. The first
-        # pass closed the notch. Check both thinning and excess ink.
+        # pass closed the notch. Measure from the left edge of the ink
+        # so changes in side bearings don't move the transect.
+        start = glyph.xMin + 396
         ink = 0
         for i in range(200):
-            pen = PointInsidePen(font['glyf'], (400 + .8 * i, 380 + .6 * i))
+            pen = PointInsidePen(font['glyf'], (start + .8 * i, 380 + .6 * i))
             glyph.draw(pen, font['glyf'])
             ink += pen.getResult()
         self.assertTrue(150 <= ink <= 165, ink)
