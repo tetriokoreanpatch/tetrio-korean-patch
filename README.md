@@ -130,6 +130,8 @@ python tests/condensed_test.py
 npm test
 ```
 
+CC의 글자 폭은 일반 C의 80.4%입니다. 세로획은 양쪽 경계를 묶어서 옮기고, 사선과 곡선은 같은 글자의 원래 획 두께를 구해 베지어 제어점을 조정합니다. 작은 ㅁ은 좌우의 빈 공간을 활용하고 ㅅ과 ㅈ의 오목한 꼭짓점은 글자 안에서 높이를 조절합니다. 설치용 가변 글꼴은 양 끝에서 이웃 획이 닿는 부분을 다듬었습니다. 게임의 일반 C용 파일은 그대로 유지합니다.
+
 설치용 한글 글꼴은 `python scripts/export-condensed.py dist/stack-kr`로 생성합니다. Stack KR Condensed는 폭 80.4%의 고정판이고 Stack KR Width는 `wdth` 축을 80.4부터 100까지 조절하는 가변판입니다. 각각 Medium과 Bold로 나뉘며 현대 한글 11,172음절과 호환 자모 52자를 담습니다. 영문, 숫자와 공백은 함께 쓰는 글꼴에 맡깁니다. 재배포할 때는 생성된 OFL.txt를 함께 제공합니다. 게임에는 UI에 필요한 부분만 추린 WOFF2가 포함되어 따로 설치할 필요가 없습니다.
 
 한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts), JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit), 길형진의 [Pretendard JP](https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp)를 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.

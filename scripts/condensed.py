@@ -3,7 +3,7 @@
 All geometry is in the 2048 unit em of the source. No raster effects or
 changes to the game's Latin glyphs are involved.
 """
-from math import hypot
+from math import ceil, hypot
 from pathlib import Path
 
 from fontTools import subset
@@ -14,7 +14,7 @@ WIDTH = .804
 CC_ASCENT, CC_DESCENT = 1997, 522  # 975/-255 per 1000 in Config Condensed
 
 
-def outline(glyph, target, groups):
+def outline(glyph, target, groups, steps=6):
     """Sample TrueType curves while tracking which x coordinates move each point."""
     coords, flags = glyph.coordinates, glyph.flags
     first = 0
@@ -31,8 +31,8 @@ def outline(glyph, target, groups):
             stop = 1. if flags[b] & 1 else .5
             if start == .5:
                 points.append(((a, .5), (i, .5)))
-            for step in range(1, 6):
-                t = step / 6
+            for step in range(1, steps):
+                t = step / steps
                 l = start * (1 - t)**2
                 r = stop * t**2
                 points.append(((a, l), (i, 1 - l - r), (b, r)))
@@ -52,6 +52,177 @@ def outline(glyph, target, groups):
         first = end + 1
 
 
+def fit_curves(glyph, target, groups, stem, prev, following):
+    """Fit opposing curve segments to their local normal thickness in the source.
+
+    For unit normal n, horizontal compression changes its direction to
+    (nx, WIDTH * ny) / k. Keeping a section of length w therefore requires
+    a relative x correction w * (k - WIDTH) / nx. Fit these displacements
+    to the original quadratic control points, without moving upright stems.
+    """
+    if all(flag & 1 for flag in glyph.flags):
+        return
+    coords = glyph.coordinates
+    free = {i for i in range(len(coords)) if groups[i] == i}
+    # A re-entrant corner between the legs of ㅅ/ㅈ loses ink on both
+    # sides. Its two normals call for opposite x shifts. Relieve that
+    # conflict along the vertical bisector, inside the existing ink box.
+    lift = [0] * len(coords)
+    for i, (x, y) in enumerate(coords):
+        a, b = prev[i], following[i]
+        if not glyph.flags[i] & 1 or (glyph.flags[a] | glyph.flags[b]) & 1:
+            continue
+        ax, ay = coords[a][0] - x, coords[a][1] - y
+        bx, by = coords[b][0] - x, coords[b][1] - y
+        if ax * bx >= 0 or ay * by <= 0 or ax * by >= ay * bx:
+            continue
+        slope = min(abs(ay / ax), abs(by / bx))
+        if slope < .48:
+            continue
+        distance = min(.26 * stem, .088 * stem * slope, .45 * min(abs(ay), abs(by)))
+        lift[i] = round(distance) * (1 if ay > 0 else -1)
+        for j in (a, b):
+            lift[j] = round(.52 * lift[i])
+    edges = []
+    for line in outline(glyph, target, groups, steps=4):
+        for a, b in zip(line, line[1:] + line[:1]):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            length = hypot(dx, dy)
+            if length:
+                edges.append((a, b, dx, dy, length))
+                if dx == 0 and len(a[3]) == len(b[3]) == 1:
+                    free.difference_update(a[3], b[3])
+    equations = {}
+    for a, b, dx, dy, length in edges:
+        if not dy or length > stem or (len(a[3]) == len(b[3]) == 1):
+            continue
+        x, y = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        nx, ny = -dy / length, dx / length
+        if abs(nx) < .15:
+            continue
+        limit = 1.26 * stem
+        match = None
+        for c, d, u, v, other in edges:
+            dot = nx * v - ny * u
+            if dot < .80 * other:
+                continue
+            cx, cy = x - c[0], y - c[1]
+            t = (nx * cy - ny * cx) / dot
+            if 0 <= t <= 1:
+                w = (cx * v - cy * u) / dot
+                if .46 * stem < w < limit:
+                    match = c, d, t
+                    limit = w
+        if match is None:
+            continue
+        c, d, t = match
+        k = hypot(nx, WIDTH * ny)
+        residual = limit * (k - WIDTH) / nx
+        weights = {}
+        for point, scale in ((a, .5), (b, .5), (c, t - 1), (d, -t)):
+            residual -= scale * (point[2] - WIDTH * point[0])
+            for i, coeff in point[3].items():
+                residual -= scale * coeff * lift[i] * WIDTH * ny / nx
+                if i in free:
+                    weights[i] = weights.get(i, 0.) + scale * coeff
+        # Regularized least squares. Limit leverage near horizontal tangents.
+        for i, amount in weights.items():
+            if not amount:
+                continue
+            row = equations.setdefault(i, {i: .07, -1: 0.})
+            gain = amount * abs(nx)
+            row[-1] += gain * residual
+            for j, coeff in weights.items():
+                row[j] = row.get(j, 0.) + gain * coeff
+    moves = [0.] * len(coords)
+    for _ in range(6):
+        for i, row in equations.items():
+            diff = row[-1] - sum(v * moves[j] for j, v in row.items() if j >= 0 and j != i)
+            moves[i] = max(-.16 * stem, min(.16 * stem, diff / row[i]))
+    for i, group in enumerate(groups):
+        target[i] += round(moves[group])
+        if lift[i]:
+            x, y = coords[i]
+            coords[i] = x, y + lift[i]
+
+
+def align_curves(glyph, target, groups, prev, following, stem):
+    """Keep vertical tangents smooth. Give small oval counters some breathing room."""
+    coords = glyph.coordinates
+    first = 0
+    for end in glyph.endPtsOfContours:
+        curve = range(first, end + 1)
+        first = end + 1
+        if len(curve) < 8 or any(glyph.flags[i] & glyph.flags[following[i]] & 1 for i in curve):
+            continue
+        xs = [target[i] for i in curve]
+        ys = [coords[i][1] for i in curve]
+        width, height = max(xs) - min(xs), max(ys) - min(ys)
+        if 0 < width < 320 and height < 230:
+            # Inner ovals only. The font's outer contours run clockwise.
+            if sum(coords[i][0] * (coords[following[i]][1] - coords[prev[i]][1]) for i in curve) > 0:
+                center = (max(xs) + min(xs)) / 2
+                # The lighter master already clears the pixel threshold sooner.
+                goal = 210 if stem > 180 else 192
+                extra = min(54, max(0, goal - width, (goal - 15 - height) * .40))
+                for i in curve:
+                    target[i] += round((target[i] - center) * extra / width)
+    for i, (x, y) in enumerate(coords):
+        if not glyph.flags[i] & 1:
+            continue
+        for j in (prev[i], following[i]):
+            dx = coords[j][0] - x
+            if not glyph.flags[j] & 1 and abs(dx) <= 2:
+                target[j] = target[i] + dx
+                groups[j] = groups[i]
+
+
+def open_counters(glyph, target, groups, advance):
+    """Borrow side space for boxed counters without thinning their uprights."""
+    coords = glyph.coordinates
+    hi = round(advance * WIDTH)
+    first = 0
+    for end in glyph.endPtsOfContours:
+        box = range(first, end + 1)
+        first = end + 1
+        if len(box) != 4 or any(not glyph.flags[i] & 1 for i in box):
+            continue
+        corners = [coords[i] for i in box]
+        if len({x for x, y in corners}) != 2 or len({y for x, y in corners}) != 2:
+            continue
+        if sum(x * v - y * u for (x, y), (u, v) in zip(corners, corners[1:] + corners[:1])) <= 0:
+            continue
+        left, right = min(box, key=target.__getitem__), max(box, key=target.__getitem__)
+        a, b = groups[left], groups[right]
+        width = target[right] - target[left]
+        if width >= 204 or a == b or {groups[i] for i in box} != {a, b}:
+            continue
+        # Keep enough side bearing even if the rest of the glyph is sparse.
+        room_l = max(0, min(target[i] for i, g in enumerate(groups) if g == a) - 32)
+        room_r = max(0, hi - 32 - max(target[i] for i, g in enumerate(groups) if g == b))
+        # Prefer the side where no other component competes for space.
+        bottom = min(coords[i][1] for i in box) - 125
+        top = max(coords[i][1] for i in box) + 125
+        lo = min(target[i] for i, g in enumerate(groups) if g == a)
+        hi_box = max(target[i] for i, g in enumerate(groups) if g == b)
+        prior = [target[i] for i, (_, y) in enumerate(coords)
+                 if bottom <= y <= top and groups[i] not in (a, b)]
+        l_blocked = any(0 < lo - x < 155 for x in prior)
+        r_blocked = any(0 < x - hi_box < 155 for x in prior)
+        if l_blocked != r_blocked:
+            if l_blocked:
+                room_l = min(room_l, max(12, 204 - width - room_r))
+            else:
+                room_r = min(room_r, max(12, 204 - width - room_l))
+        amount = min(204 - width, room_l + room_r)
+        left_shift = max(amount - room_r, min(room_l, amount // 2))
+        for i, group in enumerate(groups):
+            if group == a:
+                target[i] -= left_shift
+            if group == b:
+                target[i] += amount - left_shift
+
+
 def keep_spaces(glyph, target, groups, advance):
     """Reserve counters and side bearings. Paired stem edges move together.
 
@@ -64,9 +235,9 @@ def keep_spaces(glyph, target, groups, advance):
     constraints = []
     for i, (x, _) in enumerate(coords):
         group = groups[i]
-        if x < 110:
+        if x < 160:
             constraints.append(({group: 1}, min(12, round(x * WIDTH)) - target[i]))
-        if x > advance - 110:
+        if x > advance - 160:
             constraints.append(({group: -1}, target[i] - hi + min(12, max(0, round((advance - x) * WIDTH)))))
     # Sweep vertices in y order so only neighboring edges need comparison.
     segments = []
@@ -85,7 +256,7 @@ def keep_spaces(glyph, target, groups, advance):
         for a, b in active:
             t = (y - a[1]) / (b[1] - a[1])
             gap = x - a[0] - (b[0] - a[0]) * t
-            if not .001 < abs(gap) < 110:
+            if not .001 < abs(gap) < 200:
                 continue
             direction = 1 if gap > 0 else -1
             current = (narrow - a[2] - (b[2] - a[2]) * t) * direction
@@ -100,7 +271,7 @@ def keep_spaces(glyph, target, groups, advance):
     if not any(d > 0 for _, d in constraints):
         return target
     moves = [0.] * len(coords)
-    for _ in range(20):
+    for _ in range(32):
         worst = 0.
         for weights, distance in constraints:
             loss = distance - sum(moves[j] * w for j, w in weights.items())
@@ -119,7 +290,7 @@ def keep_spaces(glyph, target, groups, advance):
 
 
 def draw_condensed(glyph, advance, stem):
-    """Return the x coordinates of the narrow master, keeping all y values."""
+    """Fit the narrow master, allowing internal curve joins to move vertically."""
     coords = glyph.coordinates
     # A dot has no internal space. Move it as a unit.
     if glyph.xMax - glyph.xMin < 2 * stem and glyph.yMax - glyph.yMin < 2 * stem:
@@ -199,7 +370,102 @@ def draw_condensed(glyph, advance, stem):
         if .45 * stem <= top - bottom <= stem * 1.15 and a not in fixed and b not in fixed:
             target[a] = target[b] = round(x * WIDTH)
             groups[b] = groups[a]
+    fit_curves(glyph, target, groups, stem, prev, following)
+    align_curves(glyph, target, groups, prev, following, stem)
+    open_counters(glyph, target, groups, advance)
     return keep_spaces(glyph, target, groups, advance)
+
+
+def separate_tips(glyph, char, margin=8):
+    """Keep the tip of ㅅ off its neighboring upright and clear short vowel posts.
+
+    Some joints have zero clearance in the full-width master. The horizontal
+    spacing solver cannot separate a tip whose two sides already coincide.
+    Work in design units, preserving the length of every unimpeded stroke.
+    """
+    # A full-width master uses a near-zero margin to repair only actual
+    # contacts. A narrower one needs a little space for rounding.
+    coords = glyph.coordinates
+    prev, following = {}, {}
+    first = 0
+    for end in glyph.endPtsOfContours:
+        for i in range(first, end + 1):
+            j = first if i == end else i + 1
+            prev[j], following[i] = i, j
+        first = end + 1
+    on = [i for i in prev if glyph.flags[i] & 1]
+    # Narrow notches in these masters have two coincident vertices.
+    # Move the loose tip, retaining the upright edge of the other stroke.
+    if char in ('곬', '굸', '쪷'):
+        for i in on:
+            x, y = coords[i]
+            for k in on:
+                a, b = coords[k]
+                if k == i or y != b or abs(x - a) >= 8:
+                    continue
+                if char == '쪷':
+                    if coords[following[i]][1] < y < coords[following[k]][1]:
+                        coords[i] = a + 8, y
+                elif max(coords[prev[i]][1], coords[following[i]][1]) < y < coords[following[k]][1]:
+                    coords[i], coords[k] = (x, y - 4), (a, y + 4)
+    posts = []
+    for i in on:
+        j = following[i]
+        if not glyph.flags[j] & 1:
+            continue
+        x, y = coords[i]
+        u, v = coords[j]
+        # The slanted foot of ㅌ can clip the lower arm of ㅖ.
+        if char in ('톌', '톍', '톐', '톑', '톓', '톝') and x == u and v > y:
+            for k in on:
+                a, b = coords[k]
+                c, d = coords[following[k]]
+                if b > y > d and a < x < c:
+                    overlap = a + (c - a) * (b - y) / (b - d) - x
+                    if 0 <= overlap <= 12:
+                        tip = x + ceil(overlap) + 8
+                        coords[i], coords[j] = (tip, y), (tip, v)
+        if x == u and abs(v - y) > 200:
+            # Only isolated peaks between the two ends of an upright.
+            sign = -1 if v > y else 1
+            for k in on:
+                a, b = coords[k]
+                if not min(y, v) + 6 < b < max(y, v) - 6 or not -10 <= sign * (a - x) < margin:
+                    continue
+                if all(sign * (coords[q][0] - x) > 18 for q in (prev[k], following[k])):
+                    coords[k] = x + 8 * sign, b
+        if y == v and u - x > 80:
+            px, py = coords[prev[i]]
+            qx, qy = coords[following[j]]
+            if (glyph.flags[prev[i]] & glyph.flags[following[j]] & 1
+                    and px == x and qx == u and min(y - py, y - qy) >= 80):
+                posts.append((i, j))
+        if y == v and x - u > 80:
+            for k in on:
+                a, b = coords[k]
+                if b == y and u < a < x and max(coords[q][1] for q in (prev[k], following[k])) < y:
+                    coords[k] = a, y - 8
+    if not posts:
+        return
+    # Measure the lowest point of the sloping stroke over each post.
+    lines = list(outline(glyph, [0] * len(coords), range(len(coords)), steps=10))
+    for i, j in posts:
+        left, top = coords[i]
+        right = coords[j][0]
+        gap = margin
+        for line in lines:
+            for a, b in zip(line, line[1:] + line[:1]):
+                if a[0] <= b[0] or b[0] > right or a[0] < left:
+                    continue
+                if min(a[1], b[1]) > top + gap or max(a[1], b[1]) < top - 24:
+                    continue
+                x = max(left, b[0]) if a[1] >= b[1] else min(right, a[0])
+                y = b[1] + (x - b[0]) * (a[1] - b[1]) / (a[0] - b[0])
+                if -24 <= y - top < gap:
+                    gap = y - top
+        if gap < margin:
+            shift = ceil(8 - gap)
+            coords[i], coords[j] = (left, top - shift), (right, top - shift)
 
 
 def condense(font):
@@ -207,6 +473,7 @@ def condense(font):
     widths = font['hmtx']
     bar = glyf[font.getBestCmap()[0x3163]]  # ㅣ measures the master stem
     stem = bar.xMax - bar.xMin
+    charset = {g: chr(c) for c, g in font.getBestCmap().items()}
     for name in font.getGlyphOrder():
         g = glyf[name]
         if not g.numberOfContours:
@@ -215,6 +482,7 @@ def condense(font):
         xs = draw_condensed(g, advance, stem)
         for i, x in enumerate(xs):
             g.coordinates[i] = x, g.coordinates[i][1]
+        separate_tips(g, charset.get(name, ' '))
         g.recalcBounds(glyf)
         widths[name] = round(advance * WIDTH), g.xMin
     font['OS/2'].usWidthClass = 4

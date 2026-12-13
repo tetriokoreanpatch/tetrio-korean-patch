@@ -9,7 +9,7 @@ from fontTools.otlLib.builder import buildStatTable
 from fontTools.ttLib import TTFont
 from fontTools.varLib import build
 
-from condensed import WIDTH, condense
+from condensed import WIDTH, condense, separate_tips
 
 FONTS = Path(__file__).resolve().parents[1] / 'fonts'
 NARROW = round(100 * WIDTH, 3)
@@ -34,7 +34,7 @@ def name_font(font, family, style):
 
 
 def export(regular, narrow, style, output):
-    """Only x coordinates and horizontal advances vary. Use C line metrics."""
+    """Interpolate corrected outlines and horizontal advances. Use C line metrics."""
     doc = DesignSpaceDocument()
     doc.addAxisDescriptor(name='Width', tag='wdth', minimum=NARROW, default=100, maximum=100)
     for font, width, label in [(regular, 100, style), (narrow, NARROW, 'Condensed ' + style)]:
@@ -70,6 +70,12 @@ def main():
         regular.flavor = None
         narrow = deepcopy(regular)
         condense(narrow)
+        # Correct actual contacts at the wide end too, so the two outlines
+        # do not close again during interpolation. Keep the game's C intact.
+        glyf = regular['glyf']
+        for code, name in cmap.items():
+            separate_tips(glyf[name], chr(code), margin=.01)
+            glyf[name].recalcBounds(glyf)
         export(regular, narrow, style, output)
 
 
