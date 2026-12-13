@@ -86,18 +86,29 @@ function koreanQueueLabels(labels) {
     }
     return (sprite, renderer, key) => {
         const texture = sprite.texture;
+        const base = texture?.baseTexture;
+        // 움직이는 스킨의 첫 프레임만 고정하거나 회전·잘림 영역에 덧그리지 않습니다.
+        const stale = () => sprite.destroyed || sprite.texture !== texture || !base || base.destroyed
+            || texture.destroyed || texture.rotate || texture.trim || sprite.textures?.length > 1;
         function apply() {
             try {
-                if (sprite.destroyed || sprite.texture !== texture) return;
+                if (stale()) return;
                 const result = localized(texture, renderer, key);
                 if (result) sprite.texture = result;
             } catch {
                 // 캔버스 읽기가 차단되거나 게임의 텍스처 API가 달라진 경우 원본을 유지합니다.
             }
         }
-        const base = texture?.baseTexture;
-        if (base?.valid) apply();
-        else base?.once?.('loaded', apply);
+        function ready() {
+            if (stale()) return;
+            const font = '64px HUN';
+            // 첫 프레임에서 대체 글꼴로 그린 텍스처가 캐시에 남지 않도록 합니다.
+            if (document.fonts && !document.fonts.check(font, labels[key])) {
+                document.fonts.load(font, labels[key]).then(apply, () => {});
+            } else apply();
+        }
+        if (base?.valid) ready();
+        else base?.once?.('loaded', ready);
     };
 }
 
@@ -110,7 +121,9 @@ function translateGame(src) {
     const effect = (match, prefix, key) => prefix + '"' + lookup(effects, key) + '"';
     src = src.replace(/(?:\bstatic\s+|\.)DisplayCounters\s*=\s*\{[^{};]{1,2048}\}/g, table =>
         table.replace(/(:\s*)"([^"\\]+)"/g, (_, prefix, key) => prefix + '"' + lookup(counters, key) + '"'));
-    src = src.replace(/\bcleartypes:\[[^\[\]{};]{1,512}\]|\btspins:\{[^{};]{1,256}\}|\bextra:\{btb:[^{};]{1,512}\}/g,
+    // 같은 표의 이름을 줄 클리어와 연속 클러치에서 공유합니다.
+    // 다른 배열이나 곡명에 있는 VOID, PENTA 등은 대상이 아닙니다.
+    src = src.replace(/\bStrings\s*:\s*\{\s*cleartypes\s*:\s*\[[^\[\]{};]{1,512}\]|\btspins:\{[^{};]{1,256}\}|\bextra:\{btb:[^{};]{1,512}\}/g,
         table => table.replace(/([:,\[]\s*)"([^"]+)"/g, effect));
     src = src.replace(/\["","hall of beginnings"(?:,"[a-z ]+")+\]/gi, table =>
         table.replace(/"([a-z ]+)"/gi, (literal, key) =>
@@ -126,7 +139,7 @@ function translateGame(src) {
     src = src.replace(/(\.fx\("timeleft"\)\.create\(`)\\fc3FLOOR \\fc9(\$\{([\w$]+)})\\f3(?=\\n\\n\$\{[\w$]+\[\3\]}`\))/g,
         '$1\\fc9$2\\fc4층\\f3');
     src = src.replace(/(\._ticker\.text\s*=\s*`\$\{[\w$]+}) (\\fc3)PLAYING NOW`/g, '$1$2명 플레이 중`');
-    src = src.replace(/(\.fx\("(?:countdown_stride|duorevive|clutch)"\)\.create\(|(?<![\w$.])create\(|\.shout\.text=)"([^"\\]+)"/g, effect);
+    src = src.replace(/(\.fx\("(?:countdown_stride|duorevive|clutch)"\)\.create\(|(?<![\w$.])create\((?="(?:SINGLE|DOUBLE|TRIPLE|QUAD)")|\.shout\.text=)"([^"\\]+)"/g, effect);
     src = src.replace(/(\bnew [\w$]+\.Text\()"(BLIGHTED|HYPERSPEED!!!)"(?=,\{font:[\w$]+\.get\("hun"\))/g, effect);
     src = src.replace(/(\.fx\("timeleft"\)\.create|(?<![\w$.])create)\("(\d+)\\f3S LEFT"\)/g, '$1("$2\\f3초 남았습니다")');
     src = src.replace(/(\.fx\("clutch"\)\.create|(?<![\w$.])create)\(`(CLUTCH \\fc3X\\f5\$\{this\.S\.clutchCount}|\$\{this\.self\.cm\.constants\.Strings\.cleartypes\[this\.S\.clutchCount\]} CLUTCH)`\)/g,

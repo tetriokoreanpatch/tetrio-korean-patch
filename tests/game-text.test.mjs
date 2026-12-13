@@ -198,3 +198,64 @@ test('unknown HUD classes, constructors and mismatched sprite registrations stay
     ].join('');
     assert.equal(translate(input), input);
 });
+
+test('the same special name labels both clears and clutches, without translating unrelated strings', () => {
+    const labels = JSON.parse(readFileSync(new URL('../src/game-ko/effects.json', import.meta.url)));
+    const keys = 'VOID SINGLE DOUBLE TRIPLE QUAD PENTA HEXA HEPTA OCTA ENNEA DECA HENDECA DODECA TRIADECA TESSARADECA PENTEDECA HEXADECA HEPTADECA OCTADECA ENNEADECA EICOSA KAGARIS'.split(' ');
+    const input = [
+        'const table = {Strings:{cleartypes:' + JSON.stringify([...keys, 'UNKNOWN']) + '}};',
+        'const songs = {cleartypes:["VOID","PENTA","KAGARIS"]};',
+        'this.self.cm.constants=table;',
+        'board.fx("clutch").create(`${this.self.cm.constants.Strings.cleartypes[this.S.clutchCount]} CLUTCH`);',
+        'create("PENTA");',
+        '({table,songs})',
+    ].join('\n');
+    for (let count = 2; count <= 10; count++) {
+        const seen = [];
+        const result = runInNewContext(translate(input), {
+            self: { cm: {} }, S: { clutchCount: count },
+            board: { fx: () => ({ create: label => seen.push(label) }) }, create: value => seen.push(value),
+        });
+        assert.deepEqual([...result.table.Strings.cleartypes], [...keys.map(k => labels[k]), 'UNKNOWN']);
+        assert.deepEqual([...result.songs.cleartypes], ['VOID','PENTA','KAGARIS']);
+        assert.deepEqual(seen, [labels[keys[count]] + ' 클러치', 'PENTA']);
+    }
+});
+
+test('moving and cropped queue frames are not replaced, even when the source shape matches', () => {
+    let fontRequests = 0;
+    const localize = runInNewContext(source + '\nkoreanQueueLabels({NEXT:"다음"})', {
+        createRewriteFilter() {}, document: { fonts: { check() { fontRequests++; return true; } } },
+    });
+    for (const extra of [{rotate:2}, {trim:{}}, {destroyed:true}, {animated:true}]) {
+        const texture = {baseTexture:{valid:true}, ...extra};
+        const sprite = {texture, ...(extra.animated && {textures:[texture, {}]})};
+        localize(sprite, {}, 'NEXT');
+        assert.equal(sprite.texture, texture);
+    }
+    assert.equal(fontRequests, 0);
+});
+
+test('the queue waits for Korean fonts and never writes a delayed result to a different sprite frame', async () => {
+    let resolve;
+    const loaded = new Promise(fn => { resolve = fn; });
+    let reads = 0;
+    const localize = runInNewContext(source + '\nkoreanQueueLabels({NEXT:"다음"})', {
+        createRewriteFilter() {}, document: { fonts: {
+            check() { return false; }, load(font, text) {
+                assert.equal(font, '64px HUN');
+                assert.equal(text, '다음');
+                return loaded;
+            },
+        } },
+    });
+    const make = () => ({texture:{baseTexture:{valid:true,get resource(){reads++;return null;}}}});
+    const kept = make(), replaced = make(), destroyed = make();
+    for (const sprite of [kept,replaced,destroyed]) localize(sprite, {}, 'NEXT');
+    assert.equal(reads, 0);
+    destroyed.destroyed = true;
+    replaced.texture = {};
+    resolve();
+    await loaded;
+    assert.equal(reads, 1);
+});

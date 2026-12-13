@@ -1,7 +1,25 @@
 {
+  "A FOOL'S ERRAND": {
+    ".achievement_info_name": "헛수고"
+  },
+  "BLEEDING HEARTS 2025": {
+    ".achievement_info_name": "피 흘리는 두 심장 2025"
+  },
+  "F10 Hyper%": {
+    ".achievement_info_desc": "10층 초고속%"
+  },
+  "FOOL'S VOUCHER": {
+    ".achievement_info_name": "광대의 교환권"
+  },
   "GET READY FOR": {
-    "#pair_intro_p1": "다음 대결을",
-    "#dialogs .oob_modal.patchnotes.wide_modal h2": "곧 시작합니다"
+    "#dialogs .oob_modal.patchnotes.wide_modal h2": "곧 시작합니다",
+    "#pair_intro_p1": "다음 대결을"
+  },
+  "GOODBYE.": {
+    "#waterfall > div > p": "작별이에요."
+  },
+  "GRAND AUDIENCE": {
+    ".achievement_info_name": "역사의 증인"
   },
   "HOLD": {
     "#handling_irs_hold, #handling_ihs_hold": "누르고 있기",
@@ -11,12 +29,27 @@
     "#entry_button, #return_button": "접속하기",
     "#social_dm_button_snipe": "방 참가"
   },
+  "LOVERS' PROMISE": {
+    ".achievement_info_name": "연인의 약속"
+  },
+  "LOVERS' PROMISE 2025": {
+    ".achievement_info_name": "연인의 약속 2025"
+  },
   "NEXT": {
-    "#backtoroom": "방으로",
-    "#backtoleague": "리그로"
+    "#backtoleague": "리그로",
+    "#backtoroom": "방으로"
   },
   "OK": {
     "[id^=\"dirtyflag_\"]": "정상"
+  },
+  "PERFECTING THE SNOWMAN": {
+    ".achievement_info_name": "눈사람의 완성"
+  },
+  "PERMAFROST BOARD": {
+    ".achievement_info_name": "영구 동토 보드"
+  },
+  "REDACTED LIST": {
+    ".achievement_info_name": "검열된 명단"
   },
   "REMOVE": {
     "[id^=\"account_connection_\"][id$=\"_remove\"]": "연동 해제"
@@ -26,19 +59,55 @@
     "#reset_step2_button": "재설정",
     "#zen_destroy": "진행 초기화"
   },
+  "ROLLING THE SNOWMAN": {
+    ".achievement_info_name": "눈사람 굴리기"
+  },
+  "ROLLING THE SNOWMAN 2024": {
+    ".achievement_info_name": "눈사람 굴리기 2024"
+  },
+  "THE FOOL 2025": {
+    ".achievement_info_name": "광대 2025"
+  },
+  "THE FOOL II": {
+    ".achievement_info_name": "광대 II"
+  },
+  "THE HARBINGER": {
+    ".achievement_info_name": "전조"
+  },
   "THE NEXT BATTLE": {
     "#pair_intro_p2": "준비하세요"
   },
   "UNRANKED": {
     "#enter_matchmaking p": "랭크 미반영"
   },
+  "ZENITH SPEEDRUN": {
+    ".achievement_info_name": "제니스 스피드런"
+  },
   "delete your account": {
     "#deletion_step1_form > h1, #deletion_step2_form > h1": "계정 삭제"
+  },
+  "off": {
+    "#rawinput_state": "끔"
+  },
+  "on": {
+    "#rawinput_state": "켬"
   },
   "reset": {
     "#zenith_deck_reset": "모두 해제"
   },
+  "this replay is outdated and may not play properly": {
+    "#notifications > .notification > p": "이 리플레이는 이전 버전에서 녹화되어 제대로 재생되지 않을 수 있어요."
+  },
   "time": {
     "#custom_content_container .room_config_label:has(+ [data-index=\"objective_time\"])": "시간"
+  },
+  "you did a thing!": {
+    "#notifications > .notification > p": "뭔가 해냈어요!"
+  },
+  "your keybinds were reset due to an update. please re-enter them!": {
+    "#notifications > .notification > p": "업데이트로 조작 키 설정이 초기화됐어요. 키를 다시 지정해 주세요!"
+  },
+  "your session is being hijacked! DO NOT LOG IN. please make sure you are on https://tetr.io/! if you are, please check your device against malware.": {
+    "#notifications > .notification > p": "세션 탈취가 감지됐어요! 절대 로그인하지 마세요. https://tetr.io/ 주소로 접속했는지 확인하세요. 주소가 맞다면 기기에서 악성 코드를 검사하세요."
   }
 }

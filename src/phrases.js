@@ -54,6 +54,10 @@ const SELECTOR_TRANSLATIONS = [
     ['.electron_jump_also', /^GET (.+) DESKTOP$/, '$1 데스크톱 다운로드'],
 
     ['#enter_matchmaking > p', /^(.+) CLICK TO CANCEL$/, '$1 클릭하면 취소'],
+    ['#tetra_tltimer, #league_tltimer', /^SEASON (\d+) (START|END)ED \{\{0\}\}$/,
+        (_, season, action) => '{{0}} 시즌 ' + season + (action === 'START' ? ' 시작' : ' 종료')],
+    ['#tetra_tltimer, #league_tltimer', /^SEASON (\d+) (START|END)S \{\{0\}\}$/,
+        (_, season, action) => '시즌 ' + season + (action === 'START' ? ' 시작까지 ' : ' 종료까지 ') + '{{0}}'],
     ['#referee_top, #roommodeblurb, #scoreslide_header', /^VERSUS (.+)$/, '대결 $1'],
     ['#referee_top, #roommodeblurb, #scoreslide_header', /^TETRA LEAGUE (.+)$/, '테트라 리그 $1'],
     ['#referee_top, #roommodeblurb, #scoreslide_header', / FT(\d+)/, ' $1선승제'],
@@ -66,12 +70,12 @@ const SELECTOR_TRANSLATIONS = [
     ['#waterfall > div > p', /^([\w-]+) ko'd ([\w-]+)( \{\{0\}\})?$/, '$1 → $2 KO$3'],
     ['#waterfall > div > p', /^assist ([\w-]+)( \{\{0\}\})?$/, '$1 KO 어시스트$2'],
     ['#zenith_deck_infos > div > p', /^reach floor (.+) to unlock$/, '$1층 도달 시 잠금 해제'],
-    ['#zenith_zenithtimer, #tetra_zenithtimer, #zenithresults_zenithtimer', /^LEADERBOARD CYCLED (.+) AGO$/, '$1 전에 리더보드 초기화'],
-    ['#zenith_zenithtimer, #tetra_zenithtimer, #zenithresults_zenithtimer', /^LEADERBOARD CYCLES IN (.+)$/, '리더보드 초기화까지 $1'],
+    ['#zenith_zenithtimer, #tetra_zenithtimer, #zenithresults_zenithtimer', /^LEADERBOARD CYCLED (.+) AGO$/, (_, time) => elapsedKo(time) + ' 리더보드 초기화'],
+    ['#zenith_zenithtimer, #tetra_zenithtimer, #zenithresults_zenithtimer', /^LEADERBOARD CYCLES IN (.+)$/, (_, time) => '리더보드 초기화까지 ' + durationKo(time)],
     ['.rank_sub', /^TOP (.+)%$/, '상위 $1%'],
     ['.rank_sub', /^(?:(.+?) (improvement|behind) • )?last PB was (.+) ago$/,
         (_, difference, direction, elapsed) => {
-            const past = '이전 최고 기록은 ' + (elapsed === '방금' ? elapsed : elapsed + ' 전');
+            const past = '이전 최고 기록은 ' + elapsedKo(elapsed);
             if (!difference) return past;
             const amount = difference.replace(/ points$/, '점');
             return amount + (direction === 'improvement' ? ' 향상' : ' 뒤처짐') + ' • ' + past;
@@ -94,11 +98,15 @@ const SELECTOR_TRANSLATIONS = [
     ['.notification > p', /^changing (.+) requires a restart to (fully )?go in effect\. hit F5 on your keyboard to restart\.$/, '$1 설정을 적용하려면 F5를 눌러 게임을 다시 시작하세요.'],
     ['.notification > p', /^The Duo mod is a (.+) — one of the two players needs Supporter\.(.+) paid for you this time, but if you want to play Duo with someone who doesn't have Supporter yet, why not (.+) and pick some up\?$/,
         '듀오는 $1이에요 — 두 사람 중 한 명은 서포터여야 해요.$2 님 덕분에 이번에는 플레이할 수 있었어요. 서포터가 없는 친구와도 듀오를 즐기고 싶다면 $3 서포터가 되어 보세요.'],
-    ['#dialogs > .tetra_modal > h3', /^JOINED (.+) AGO$/, '$1 전에 가입'],
+    ['#dialogs > .tetra_modal > h3', /^JOINED (.+) AGO$/, (_, time) => elapsedKo(time) + ' 가입'],
     ['.achievement_info_value, .achlb_value', /^\{\{0\}\} (\d+)(\{\{1\}\})?$/, '$1{{0}}$2'],
     ['.social_notification > p, .notification.snotify > p', /The result of your match with (\{\{\d+\}\}) \(played ([^{}]+)\) has been nullified\./,
         '$1 님과 진행한 경기($2)의 결과가 무효 처리됐어요.'],
     ['.social_notification > p, .notification.snotify > p', /As a result, you have (gained|lost) (\{\{\d+\}\})\.$/,
         (_, outcome, score) => '이에 따라 ' + score + (outcome === 'gained' ? '을 얻었어요.' : '을 잃었어요.')],
+    ['.social_notification > p, .notification.snotify > p',
+        /^You are temporarily unable to enter matchmaking again (for|until) \{\{0\}\}\. Please take this time to solve any connection issues and\/or get a fresh mindset\.$/,
+        (_, when) => '{{0}}' + (when === 'for' ? ' 동안' : '까지') +
+            ' 매치메이킹에 참가할 수 없어요. 그동안 연결 문제를 해결하거나 잠시 쉬어 가세요.'],
 
 ];

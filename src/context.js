@@ -19,7 +19,66 @@ function modNotice(_, action, quoted) {
     return mods + (action === 'unlocked' ? ' 모드를 잠금 해제했어요!' : ' 모드를 마스터했어요!');
 }
 
+// 게임 코드 필터가 없는 환경에서는 St()가 영문 단위를 그대로 반환합니다.
+// 시각과 사용자 입력을 구분하기 위해 전체가 경과 시간인 경우만 바꿉니다.
+function durationKo(value) {
+    if (/^an instant$/i.test(value)) return '방금';
+    return value.replace(/^(\d+) (year|month|day|hour|minute|second)s?$/i, (_, count, unit) =>
+        count + ({ year: '년', month: '개월', day: '일', hour: '시간', minute: '분', second: '초' })[unit.toLowerCase()]);
+}
+
+function elapsedKo(value) {
+    const time = durationKo(value);
+    return time === '방금' ? time : time + ' 전';
+}
+
+const penaltyPanels = ':is(#banned_warning, #blocked_warning)';
+const penaltyText = penaltyPanels + ' > p:not(.banreason)';
+const networkMessage = '#dialogs .oob_modal p:has(> #networkerror_fault_indicator)';
+
 const TEXT_RULES = [
+    // 역방향 카드는 원래 모드명을 가리킵니다. 뒤집은 뒤의 별칭으로 바꾸지 않습니다.
+    ['.achievement_info_object', /^highest floor discovered with the reversed "([^"]+)" mod$/,
+        (original, name) => {
+            const mode = name === 'PENTR.IO' ? name : TRANSLATIONS[name] ?? TRANSLATIONS[name.toUpperCase()];
+            return mode ? '‘' + mode + '’ 카드를 뒤집어 도달한 최고층' : original;
+        }],
+    ['#notifications .notification > p', /^this replay contains one or more unknown options (\d+)$/, '이 리플레이에 알 수 없는 옵션이 $1개 있어요.'],
+    ['#notifications .notification > p', /^(.+) controller connected$/, '$1 컨트롤러가 연결됐어요.'],
+    ['#dialogs .oob_modal:has(#account_delete) > h1', /^DELETING ([\w-]+)$/, '$1 계정 삭제'],
+    ['#dialogs .ban_modal p.modal_also', /^warning id (\S+)$/, '경고 ID $1'],
+    ['#dialogs .ban_modal p:not(.banreason)', /^you were warned at (.+) for the following reason:$/, '$1에 다음 사유로 경고를 받았어요.'],
+    [penaltyPanels + ' > p.modal_also', /^#(\d+): ban id $/, '#$1: 제재 ID '],
+    [penaltyText, /^your (.+?) was (silenced|restricted|blocked) at (.+) for the following reason:$/,
+        (_, subject, action, date) => {
+            const target = subject === 'account' ? '계정' : subject === 'ip' ? 'IP' : subject;
+            const status = { silenced: '채팅 제한', restricted: '이용 제한', blocked: '차단' }[action];
+            return date + '에 다음 사유로 ' + target + '에 ' + status + ' 조치가 적용됐어요.';
+        }],
+    [penaltyText, /^this ban will not expire\.$/, '이 제재는 만료되지 않아요.'],
+    [penaltyText, /^this ban expires in (.+)\.$/, (_, time) => '제재 만료까지 ' + durationKo(time)],
+    ['.notification:has(> img[src$="/silenced.svg"]) > p', /^this silence expires in (.+)\.$/i,
+        (_, time) => '채팅 제한 만료까지 ' + durationKo(time)],
+    [networkMessage, /^an update is required to connect to multiplayer servers\. click below to update!$/,
+        '멀티플레이 서버에 접속하려면 업데이트가 필요해요. 아래 버튼을 눌러 업데이트하세요!'],
+    [networkMessage, /^a TETR\.IO moderator or administrator has kicked you from the server\. please reload to see the status of your account\.$/,
+        'TETR.IO 운영진이 서버에서 추방했어요. 새로고침해서 계정 상태를 확인하세요.'],
+    [networkMessage, /^a TETR\.IO moderator or administrator has banned you from the server\. please reload to see the status of your account\.$/,
+        'TETR.IO 운영진이 서버 이용을 정지했어요. 새로고침해서 계정 상태를 확인하세요.'],
+    [networkMessage, /^our anti-cheat has flagged your actions as suspicious\. please reload to see the status of your account\.$/,
+        '부정행위 방지 시스템이 의심스러운 활동을 감지했어요. 새로고침해서 계정 상태를 확인하세요.'],
+    [networkMessage, /^you were logged out manually\. please log back in again\.$/, '수동으로 로그아웃했어요. 다시 로그인해 주세요!'],
+    ['#dialogs .oob_modal:has(#networkerror_fault_indicator) p', /^REASON: (.+)$/, '연결 종료 사유: $1'],
+    ['#dialogs .oob_modal:has(#networkerror_fault_indicator) p.modal_also', /^(SOCKET ID|WORKER|SPOOL): (.+)$/,
+        (_, label, value) => ({ 'SOCKET ID': '소켓 ID', WORKER: '워커', SPOOL: '스풀' })[label] + ': ' + value],
+    ['#tetra_tltimer > b, #league_tltimer > b', /^(.+) AGO$/, (_, time) => elapsedKo(time)],
+    ['#tetra_tltimer > b, #league_tltimer > b', /^(.+) FROM NOW$/, (_, time) => durationKo(time)],
+    ['.social_notification > p > b:only-child, .notification.snotify > p > b:only-child',
+        /^\d+ (?:year|month|day|hour|minute|second)s?$/i, durationKo],
+    ['.order_listing_item tr:nth-last-child(-n+2) > td:nth-child(2)', /^(.+), ([^,]+) ago$/,
+        (_, date, time) => date + ', ' + elapsedKo(time)],
+    ['.tetra_modal_record_league h5 > .ms', /^\/10 rating games$/, '/10 배치 경기'],
+    ['#pair_ft', /^FT(\d+)$/, '$1선승제'],
     ['#ban_header', /^YOU HAVE BEEN RESTRICTED$/, '이용이 제한됐어요'],
     ['#notifications .notification > p', /^you've (unlocked|mastered) the ("[^"]+"(?:, "[^"]+")*) mods?!$/, modNotice],
     ['#notifications .notification > p', /^the sound effects could not be hotswapped due to an error: (.+)$/, '효과음을 바꾸지 못했어요. ($1)'],
@@ -36,7 +95,7 @@ const TEXT_RULES = [
     ['.record_extra', /^ KO(?:'s)? - avg\. speed $/, ' KO - 평균 속도 '],
     ['.record_extra', /^, peak $/, ', 최고 속도 '],
     ['.chat_embed_stats', /^ ko(?:'s)? - $/, ' KO - '],
-    ['.tetra_news_ts', /^(.+) ago$/, (_, elapsed) => elapsed === '방금' ? elapsed : elapsed + ' 전'],
+    ['.tetra_news_ts', /^(.+) ago$/, (_, time) => elapsedKo(time)],
     ['.tetra_news_item', /^ reached #([\d,]+) in (.+) with (a time of|a score of|an altitude of) $/,
         (_, rank, mode, metric) => ' 님이 ' + lookup(TRANSLATIONS, mode) + '에서 ' + rank + '위 달성 • ' + lookup(TRANSLATIONS, metric + ' ')],
     ['.supporter_modal center > p > b:only-child', /^ALL (\d+) LUCKY PLAYERS$/, '행운의 플레이어 $1명 모두'],
@@ -111,7 +170,7 @@ const TEXT_RULES = [
     ['#sr_playercount', /^(\d+) PLAYERS?$/, '$1명'],
     ['#league_ticker', /^(\d+) GAMES? WON$/, '$1승'],
     ['#social_bottom_online', /^([\d,. ]+) ONLINE$/, '$1명 온라인'],
-    ['#social_top_sessiontime', /^(.+) this session$/, '접속 시간 $1'],
+    ['#social_top_sessiontime', /^(.+) this session$/, (_, time) => '접속 시간 ' + durationKo(time)],
 ];
 
 const ACCOUNT_MESSAGES = [

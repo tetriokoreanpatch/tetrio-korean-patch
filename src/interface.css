@@ -6,20 +6,47 @@
     font-display: swap;
 }
 @font-face {
-    font-family: StackChatKR;
+    font-family: PFW;
     src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/chat-ko.woff2') format('woff2');
     unicode-range: U+3131-318E, U+AC00-D7A3;
     font-display: swap;
 }
 .chat_message, .notification.snotifydm p,
 #chat_input, #league_chat_input, #ingame_chat_input, #social_dm_input {
-    font-family: PFW, StackChatKR, sans-serif;
+    font-family: PFW, sans-serif;
 }
 
-/* 클라이언트 경고의 표시 조건과 10초 타이머는 게임에 맡깁니다. */
-#sigliatrip_idiot_message, #performancemeter #performancemeter_sigliatrip,
-#config_account_supporter_bar {
-    font-family: C, HUN, sans-serif;
+/* 기존 BMHANNAAirDMJ는 제니스 갱신 시점과 계정 가입 시점에만 적용합니다. */
+@font-face {
+    font-family: StackTimerKR;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/time-ko.woff2') format('woff2');
+    unicode-range: U+AC00-D7A3;
+    font-display: swap;
+}
+#zenith_zenithtimer, #tetra_zenithtimer, #zenithresults_zenithtimer,
+#dialogs > .tetra_modal > h3 {
+    font-family: StackTimerKR, HUN;
+}
+
+/* Config는 게임이 Regular와 Bold를 각각 500, 900으로 등록합니다.
+   같은 패밀리의 한글 범위만 채우면 C와 C, sans-serif 양쪽에서 동작합니다. */
+@font-face {
+    font-family: C;
+    font-weight: 500;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/config-medium-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
+@font-face {
+    font-family: C;
+    font-weight: 900;
+    src: url('https://tetriokoreanpatch.github.io/tetrio-korean-patch/fonts/config-bold-ko.woff2') format('woff2');
+    unicode-range: U+3131-318E, U+AC00-D7A3;
+    font-display: swap;
+}
+/* 경고창의 표시 조건과 타이머, F8의 HUN 글꼴은 게임에 맡깁니다. */
+#sigliatrip_idiot_message, #config_account_supporter_bar {
+    font-family: C, sans-serif;
     word-break: keep-all;
     overflow-wrap: anywhere;
 }
@@ -32,6 +59,7 @@
 }
 .player_count.room_count::after, .player_count.room_count.singular::after { content: '개'; }
 .player_count.zen_count::before { content: '레벨'; }
+#zen_panel::before { content: '젠'; }
 .tetra_topbutton.tb_unfriendbutton.tb_unfriending:hover::before { content: '다시 클릭해 확인'; }
 #deletion_spanner::before, #deletion_spanner::after { content: '삭제'; }
 #chatreplay_zenith.sent::after { content: '전송 완료!'; }
@@ -52,7 +80,7 @@ body.bot :is(.scroller_block, .scroller_item).block_bot::after { content: '봇 �
 .i18n_mono, .config_input, .scroller_input, .oob_modal input.mono_input,
 .oob_modal textarea, .oob_modal .quickjoin span, .resultslike .replayid,
 .room_config_item.mono, .radianceinfo_root {
-    font-family: PFW, StackChatKR, sans-serif;
+    font-family: PFW, sans-serif;
 }
 
 /* 기본 HUN에서 보이지 않는 구두점과 도형만 보완합니다. —와 게임 아이콘은 HUN에 맡깁니다. */

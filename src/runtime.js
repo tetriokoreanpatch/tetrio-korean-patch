@@ -26,7 +26,10 @@ const USER_CONTENT = [
     '.modal_also > span[style*="user-select: all"]',
     MEDIA_CONTENT, '.quickjoin > span',
     '.chat_message h1', '.chat_tag', '.chat_message:not(.system) > p:not(:has(.chat_embed)):not(.ig_chat_message.chat_banner > p:has(> .tetra_pop[data-username] + b + .tetra_pop[data-username]))',
-    '.banreason .context', '.tetra_pop[data-username]',
+    // 관리자 사유와 주문 설명·거래 번호에는 메뉴 문구와 같은 단어도 들어갑니다.
+    '.banreason', '.tetra_pop[data-username]',
+    '.order_listing_item td > i', '.order_listing_item tr:nth-child(5) td:nth-child(2) > b',
+    '.notification:has(> img[src$="/silenced.svg"]) p > b',
     '.dm_chat_message:not(.system) > p', '[id^="account_connection_"].linked > p', '#following_spectate b', '#data_spectate span', '#data_replay span',
     '.chat_embed_ally > span', '.notification.snotifydm p', '.inline_self',
     '.rssp_username', '.rssp_username_longduo', '#pair_name_p1', '#pair_name_p2',

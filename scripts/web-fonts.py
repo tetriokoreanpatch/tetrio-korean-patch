@@ -2,6 +2,7 @@
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import re
 from sys import argv
 from urllib.request import urlopen
 
@@ -16,7 +17,7 @@ SHA256 = "dfc367807c95a703262fa452892e524d8b21c579faf88b8eecbcb69a2e4045d9"
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build(data, family, output, transform, metrics, units_per_em=None):
+def build(data, family, output, transform, metrics, units_per_em=None, charset=None):
     font = TTFont(BytesIO(data), recalcTimestamp=False)
     options = subset.Options()
     options.hinting = False
@@ -26,6 +27,8 @@ def build(data, family, output, transform, metrics, units_per_em=None):
     # Leave them out of the cmap so the next font can render them.
     cmap = font.getBestCmap()
     hangul = [*range(0x3131, 0x318F), *range(0xAC00, 0xD7A4)]
+    if charset is not None:
+        hangul = [u for u in hangul if chr(u) in charset]
     subsetter.populate(unicodes=[c for c in hangul if c in cmap and font["glyf"][cmap[c]].numberOfContours])
     subsetter.subset(font)
 
@@ -72,3 +75,12 @@ if __name__ == "__main__":
     # mixed phrases, including the extra whitespace in syllables such as 오.
     menu = (ROOT / "TETRIO_KOFONT_GENERATOR/BMHANNAAir_ttf.ttf").read_bytes()
     build(menu, "StackMenuKR", "menu-ko.woff2", (1.015, 0, 0, 1.015, 0, 80), (728, 210, 150, 752))
+
+    # Preserve the original 110% BMHANNAAirDMJ setting for rank resets
+    # and join dates only. Keep the center fixed while increasing the size.
+    phrases = (ROOT / "src/phrases.js").read_text(encoding="utf-8")
+    time_lines = [line for line in phrases.splitlines() if "LEADERBOARD CYCLE" in line or "JOINED (" in line]
+    durations = (ROOT / "src/context.js").read_text(encoding="utf-8").split("function durationKo", 1)[1].split("const penaltyPanels", 1)[0]
+    chars = set(re.findall("[가-힣]", durations + "".join(time_lines)))
+    build(menu, "StackTimerKR", "time-ko.woff2", (1.10, 0, 0, 1.10, 0, 55),
+          (728, 210, 150, 752), charset=chars)

@@ -81,7 +81,7 @@ npm run --silent audit:ui -- /path/to/index.html /path/to/tetrio.js /path/to/tet
 
 `scripts/audit-ui.mjs`가 후보와 위치를 JSON으로 출력합니다. 식별자와 동적 문구도 포함될 수 있으므로 실제 표시 맥락을 확인하세요. 실행 중에만 나타나는 문구와 서버 응답은 이 검사만으로 확인하기 어렵습니다.
 
-게임 업데이트 후에는 빌드를 마친 뒤 아래 검사도 실행하세요. 이 도구는 지정한 게임 파일을 실행하지 않고 변환 전후의 구문을 분석합니다. 카운터, 듀오 부활 과제와 표시 위치, 보드 제목, 남은 인원 안내, 필요한 글자와 중복 적용을 확인합니다. 새 스킨의 실제 표시 여부는 앱에서 따로 확인하세요.
+게임 업데이트 후에는 빌드를 마친 뒤 아래 검사도 실행하세요. 이 도구는 지정한 게임 파일을 실행하지 않고 변환 전후의 구문을 분석합니다. 카운터, 특수 클리어와 클러치 명칭, 듀오 부활 과제와 표시 위치, 보드 제목, 남은 인원 안내, 필요한 글자와 중복 적용을 확인합니다. 새 스킨의 실제 표시 여부는 앱에서 따로 확인하세요.
 
 ```sh
 node scripts/check-game.mjs /path/to/tetrio.js
@@ -89,7 +89,18 @@ node scripts/check-game.mjs /path/to/tetrio.js
 
 ## 한글 렌더링과 라이선스
 
-메뉴는 HUN, 채팅은 기존 Orbit Regular를 유지한 채 PFW에 맞춰 한글의 크기와 기준선을 조정하고 영문과 숫자는 기존 글꼴로 표시합니다. 게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
+게임의 글꼴 이름과 굵기에 맞춰 한글 범위만 등록합니다. 영문, 숫자와 게임 전용 기호는 원본 글꼴에 맡깁니다.
+
+| 게임 글꼴 | 한글 글꼴 | 적용 예시 |
+| --- | --- | --- |
+| HUN | 한나체 Air | 일반 메뉴, F8 경고 |
+| HUN의 시간 표시 | 한나체 Air 110% | 제니스 순위표 갱신과 가입 시점에 쓰던 BMHANNAAirDMJ |
+| PFW | Orbit Regular | 채팅, 쪽지와 고정폭 입력칸 |
+| C (Config) | Pretendard JP Medium / Bold | 수정된 클라이언트 경고, 후원, 업적 설명 |
+
+Config Regular와 Bold의 CSS 굵기는 게임에서 각각 500과 900입니다. 한글도 같은 두 단계에 등록합니다. `C, sans-serif`처럼 대체 글꼴이 이어져도 같은 조합을 씁니다.
+
+게임 중에는 HUN의 원래 글자 위치와 픽셀을 유지하고 번역에 쓰인 한글만 거리장(SDF)으로 추가합니다.
 
 한글 번역이 들어간 HUN 요소에서만 물결표, 따옴표, 화살표, 버튼 도형 등 14자를 `fonts/marks-ko.woff2`로 보완합니다. `fonttools[woff]`를 설치하고 `python scripts/build-marks.py`를 실행하면 이 파일을 다시 만들 수 있습니다. 원래의 HUN 별 모양과 작은 숫자 코드는 그대로 둡니다.
 
@@ -106,7 +117,9 @@ npm test
 
 메뉴와 채팅용 웹폰트까지 다시 만들 때는 `python -m pip install "fonttools[woff]"`와 `python scripts/web-fonts.py`를 실행한 뒤 다시 빌드하세요. 이 스크립트는 기존 패치가 사용하던 Orbit Regular 원본을 내려받아 해시를 확인합니다. 첫 번째 인수로 로컬 `Orbit-Regular.woff2` 경로를 지정할 수도 있습니다.
 
-한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts)와 JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit)을 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
+Config용 한글 글꼴을 다시 만들려면 같은 가상 환경에서 `python scripts/config-fonts.py`를 실행하세요. Pretendard JP v1.3.9의 원본 해시를 확인한 뒤 두 굵기를 생성합니다. 파일이 이미 있다면 `PretendardJP-Medium.woff2`와 `PretendardJP-Bold.woff2`가 있는 폴더를 인수로 넘겨도 됩니다. 글꼴을 바꾼 뒤에는 확장 프로그램과 PLUS 패키지를 다시 빌드하세요.
+
+한글 글꼴은 우아한형제들의 [한나체 Air](https://www.woowahan.com/fonts), JAMO의 [Orbit Regular](https://github.com/JAMO-TYPEFACE/Orbit), 길형진의 [Pretendard JP](https://github.com/orioncactus/pretendard/tree/v1.3.9/packages/pretendard-jp)를 가공했습니다. [SIL Open Font License 1.1](fonts/OFL.txt)이 적용됩니다.
 
 TETR.IO, TETR.IO 로고, TETRA LEAGUE, OSK와 OSK 로고는 OSK의 상표입니다.
 

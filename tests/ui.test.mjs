@@ -103,9 +103,9 @@ test('keeps the client warning visible and limits bundled fonts to Korean text',
     assert.ok(await warning.isVisible());
     assert.equal(await warning.textContent(), '수정된 TETR.IO 클라이언트를 사용 중이에요');
     const family = node => getComputedStyle(node).fontFamily;
-    assert.match(await warning.evaluate(family), /^C, HUN,/);
-    assert.match(await page.locator('.chat_message p').evaluate(family), /^PFW, StackChatKR,/);
-    for (const name of ['HUN', 'StackChatKR']) {
+    assert.match(await warning.evaluate(family), /^C, sans-serif$/);
+    assert.match(await page.locator('.chat_message p').evaluate(family), /^PFW, sans-serif$/);
+    for (const name of ['HUN', 'PFW', 'C']) {
         const faces = await page.evaluate(async name => {
             const load = text => document.fonts.load('16px ' + name, text);
             return [(await load('한글')).map(face => face.status), (await load('PLAY 123!')).length];
@@ -252,4 +252,37 @@ test('limits custom time and supporter play to their own controls', async t => {
     assert.equal(await page.textContent('label'), '시간');
     assert.equal(await page.textContent('.supporter-perk'), '듀오 빠른 플레이에서 함께 탑 오르기 (한 명만 서포터여도 돼요)');
     assert.equal(await page.textContent('p'), ' play ');
+});
+
+test('C, PFW and HUN resolve Hangul by game face and weight, including a fallback list', async t => {
+    const page = await fixture(t, `
+        <style>
+            .info {font:500 22px C}
+            #performancemeter {font-family:HUN}
+            .keybind_custom {font-family:PFW}
+        </style>
+        <div id="sigliatrip_idiot_message"><h1>수정된 클라이언트</h1><p>팀에서 지원하지 않아요</p></div>
+        <div class="info">업적 설명</div><div id="config_account_supporter_bar">후원 중</div>
+        <div id="performancemeter"><div id="performancemeter_sigliatrip">경고</div></div>
+        <div class="keybind_custom">한글</div>
+        <div id="tetra_zenithtimer">LEADERBOARD CYCLES IN 3 HOURS</div>
+        <div id="dialogs"><div class="tetra_modal"><h3>JOINED 3 MONTHS AGO</h3></div></div>
+    `);
+    assert.equal(await page.textContent('#tetra_zenithtimer'), '리더보드 초기화까지 3시간');
+    assert.equal(await page.textContent('#dialogs h3'), '3개월 전 가입');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const session = await page.context().newCDPSession(page);
+    await session.send('DOM.enable');
+    await session.send('CSS.enable');
+    const {root} = await session.send('DOM.getDocument');
+    for (const [selector, face] of [
+        ['h1','StackConfigKRBold'], ['p','StackConfigKRMedium'], ['.info','StackConfigKRMedium'],
+        ['#config_account_supporter_bar','StackConfigKRMedium'],
+        ['#performancemeter_sigliatrip','StackMenuKR'], ['.keybind_custom','OrbitAlignedKR'],
+        ['#tetra_zenithtimer','StackTimerKR'], ['#dialogs h3','StackTimerKR'],
+    ]) {
+        const {nodeId} = await session.send('DOM.querySelector', {nodeId:root.nodeId, selector});
+        const {fonts} = await session.send('CSS.getPlatformFontsForNode', {nodeId});
+        assert.deepEqual(fonts.filter(f => f.isCustomFont).map(f => f.familyName), [face], selector);
+    }
 });

@@ -12,6 +12,7 @@ if (process.argv.length !== 3) {
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
 const catalog = async name => JSON.parse(await read('src/game-ko/' + name + '.json'));
 const counters = await catalog('counters');
+const effects = await catalog('effects');
 const prompts = await catalog('prompts');
 const headers = await catalog('headers');
 
@@ -44,6 +45,12 @@ function inspect(source) {
         if (key === 'DisplayCounters') {
             assert.equal(value.type, 'ObjectExpression', '카운터 테이블 형식 변경');
             record(key, value.properties.map(p => [name(p.key), p.value.value]));
+        } else if (key === 'Strings' && value?.type === 'ObjectExpression') {
+            const names = value.properties.find(p => name(p.key) === 'cleartypes');
+            if (names) {
+                assert.equal(names.value.type, 'ArrayExpression', '클리어 표 형식 변경');
+                record('cleartypes', names.value.elements.map(n => n.value));
+            }
         } else if (key === 'zenithRevivePrompts') {
             assert.equal(value.type, 'ArrayExpression', '부활 과제 형식 변경');
             record(key, value.elements.map(row => row.elements?.[3]?.value));
@@ -90,6 +97,14 @@ assert.ok(entries.length, '카운터가 비어 있음');
 assert.deepEqual(after.get('DisplayCounters'), entries.map(([k, v]) => [k, korean(counters, v)]),
     '카운터 키·순서 또는 표시 번역이 일치하지 않음');
 
+// 배열 인덱스는 게임 규칙입니다. 번역 과정에서 정렬하거나 줄 수를 덧붙이지 않습니다.
+const clears = before.get('cleartypes');
+assert.ok(clears.length >= 22 && clears[0] === 'VOID' && clears[21] === 'KAGARIS', '특수 클리어 위치 변경');
+assert.deepEqual(after.get('cleartypes'), clears.map(key => korean(effects, key)), '클리어 이름 또는 순서 불일치');
+const references = source => source.match(/\.Strings\.cleartypes\[[^\]]+\]/g) ?? [];
+assert.ok(references(original).some(site => site.includes('.clutchCount')), '클러치의 클리어 이름 참조 변경');
+assert.deepEqual(references(original), references(translated), '클리어 조건 또는 참조 변경');
+
 // 원래 과제 표는 그대로 두고 표시할 때만 번역 사전을 참조해야 한다.
 const labels = before.get('zenithRevivePrompts');
 assert.ok(labels.length, '부활 과제 목록이 비어 있음');
@@ -135,12 +150,12 @@ const hangul = new Set(localFilter.replace(/^\s*\/\/.*$/gm, '').match(/[가-힣]
 assert.ok(hangul.size, '게임용 한글 없음');
 // 과제에는 영문 조각 이름과 숫자도 들어가며, 클라이언트가 대소문자를 바꾼다.
 const hud = [...after.get('DisplayCounters').map(([, text]) => text), ...labels.map(key => lookup[key]),
-    ...remaining.map(text => text.replace('\fc3', ''))].join('');
+    ...after.get('cleartypes'), ...remaining.map(text => text.replace('\fc3', ''))].join('');
 const required = new Set([...hangul, ...hud.toUpperCase(), ...hud.toLowerCase()]);
 const missing = [...required].filter(c => c !== '\n' && !glyphs.has(c));
 assert.equal(missing.length, 0, '게임 글꼴에 없는 글자 ' + missing.join(''));
 
 console.log(JSON.stringify({
-    syntax: 'ok', counters: entries.length, prompts: labels.length, promptSites: uses.length,
+    syntax: 'ok', clearNames: clears.length, counters: entries.length, prompts: labels.length, promptSites: uses.length,
     headers: after.hooks, remainingPlayers: remaining.length, hangul: hangul.size, missing,
 }, null, 2));
