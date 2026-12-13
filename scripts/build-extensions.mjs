@@ -4,19 +4,28 @@ import { zipSync } from 'fflate';
 import { bundledFilter, bundledUI } from './bundle-filter.mjs';
 
 const root = join(import.meta.dirname, '..');
+// 새 AMO 등록본은 기존 확장과 ID와 출력 경로를 분리합니다.
+const newListing = process.argv.includes('--firefox-new-listing');
+const browsers = newListing ? ['firefox'] : ['chrome', 'firefox'];
 const common = {
     'translate.js': Buffer.from(await bundledUI()),
     'OFL.txt': await readFile(join(root, 'fonts/OFL.txt')),
 };
 
-for (const browser of ['chrome', 'firefox']) {
+for (const browser of browsers) {
     const input = join(root, 'extensions', browser);
-    const dir = join(root, 'dist', browser);
+    const dir = join(root, 'dist', newListing ? 'firefox-bicheondev' : browser);
     const files = { ...common, 'manifest.json': await readFile(join(input, 'manifest.json')) };
+    const manifest = JSON.parse(files['manifest.json']);
+    if (newListing) {
+        manifest.name = 'TETR.IO 한국어 패치 by bicheondev';
+        manifest.browser_specific_settings.gecko.id = 'tetrio-korean-patch@bicheon.dev';
+        files['manifest.json'] = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
+    }
     const icon = await readFile(join(browser === 'chrome' ? input : join(root, 'extensions'), 'icon.png'));
     const size = browser === 'chrome' ? 128 : 512;
     if (icon.readUInt32BE(16) !== size || icon.readUInt32BE(20) !== size ||
-        JSON.parse(files['manifest.json']).icons[size] !== 'icon.png') {
+        manifest.icons[size] !== 'icon.png') {
         throw new Error(browser + ' 아이콘 크기와 manifest.json을 확인하세요.');
     }
     files['icon.png'] = icon;
