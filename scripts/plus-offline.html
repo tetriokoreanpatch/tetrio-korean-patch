@@ -37,18 +37,18 @@ details code{display:block;font-size:12px}
 </head>
 <body>
 <main>
-<header><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M1 1h12v12H1zM17 1h12v12H17zM1 17h12v12H1zM21 17h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></svg>TETR.IO PLUS 0.28.5 · Desktop v11</header>
+<header><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M1 1h12v12H1zM17 1h12v12H17zM1 17h12v12H1zM21 17h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></svg>TETR.IO PLUS @@VERSION@@ · Desktop v11</header>
 <h1>한국어 패치 파일 만들기</h1>
 <p>이 브라우저 안에서만 파일을 처리합니다. 원본을 수정하거나 서버로 전송하지 않습니다.</p>
 <section aria-label="원본 선택 및 결과 저장">
 <label for="source">PLUS 원본 app.asar 선택</label>
-<p><a href="https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-0.28.5-tetrio-v11" target="_blank" rel="noopener noreferrer">GitLab에서 PLUS 원본 받기 ↗</a> · ZIP을 풀고 그 안의 파일을 선택하세요.</p>
+<p><a href="https://gitlab.com/UniQMG/tetrio-plus/-/releases/electron-@@VERSION@@-tetrio-v11" target="_blank" rel="noopener noreferrer">GitLab에서 PLUS 원본 받기 ↗</a> · ZIP을 풀고 그 안의 파일을 선택하세요.</p>
 <input id="source" type="file" accept=".asar" aria-describedby="status">
 <p id="status" role="status" aria-live="polite">원본을 선택하면 두 파일의 SHA-256을 확인합니다.</p>
 <a id="save" download="app.asar" aria-disabled="true">app.asar 저장</a>
 </section>
 <aside><strong>Desktop v11 전용</strong> · v10에는 적용할 수 없습니다. 앱을 완전히 종료하고 설치 폴더의 기존 <code>app.asar</code>를 다른 폴더에 백업하세요. 저장한 파일의 이름을 <code>app.asar</code>로 맞춰 교체하고, 문제가 생기면 백업본을 복원하세요.</aside>
-<p>한국어 패치 1.4.0은 게임을 실행할 때 GitHub Pages에서 번역 사전을 확인합니다. 연결할 수 없으면 저장된 번역이나 내장 번역을 사용합니다. 글꼴과 패치 프로그램은 직접 교체해야 합니다.</p>
+<p>한국어 패치 1.5.0은 게임을 실행할 때 한국어 패치와 호환되는 PLUS 업데이트를 확인합니다. 서명을 검증한 업데이트만 적용하고, 연결할 수 없으면 저장된 버전이나 내장 버전을 사용합니다.</p>
 <details><summary>파일 검증 정보</summary>
 <p>PLUS 원본 SHA-256<code id="original"></code></p>
 <p>한국어 패치 적용 후 SHA-256<code id="result"></code></p>
@@ -87,7 +87,7 @@ picker.addEventListener('change', async () => {
     reset();
     const file = picker.files[0];
     if (!file) return statusMessage('PLUS 원본을 선택하세요.');
-    const mismatch = '원본이 일치하지 않습니다. PLUS 0.28.5의 Desktop v11용 ZIP에서 추출한 app.asar를 선택하세요.';
+    const mismatch = '원본이 일치하지 않습니다. PLUS @@VERSION@@의 Desktop v11용 ZIP에서 추출한 app.asar를 선택하세요.';
     if (file.size !== recipe.size) return statusMessage(mismatch, 'error');
     if (!globalThis.crypto?.subtle) return statusMessage('HTML을 내려받아 최신 Chrome 또는 Firefox에서 직접 열어 주세요.', 'error');
     picker.disabled = true;

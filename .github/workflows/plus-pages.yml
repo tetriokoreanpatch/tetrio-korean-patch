@@ -1,0 +1,123 @@
+name: PLUS and GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: plus-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build translations and test both updater generations
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/build-ui.mjs
+          node --test tests/plus-*.test.mjs
+      - name: Verify official Desktop v11 release and build both recipes
+        id: release
+        run: |
+          node scripts/plus-upstream.mjs dist/upstream
+          mkdir -p dist/site
+          git archive HEAD -- . ':!.github' | tar -x -C dist/site
+          cp translate.js tetrioplus.js dist/site/
+          cp plus/catalog-v1.json dist/site/plus/
+          node scripts/publish-plus.mjs dist/upstream dist/site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.release.outputs.publish == 'yes'
+        with:
+          name: unsigned-site
+          path: dist/site/
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'yes'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: plus-signing
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned-site
+          path: site
+      # No checkout, npm, or execution of artifact code on the signing runner.
+      - name: Check files and sign the exact manifest bytes
+        working-directory: ${{ runner.temp }}
+        env:
+          PLUS_ED25519_PKCS8: ${{ secrets.PLUS_ED25519_PKCS8 }}
+        run: |
+          node <<'NODE'
+          const { readFileSync, unlinkSync, writeFileSync } = require('node:fs');
+          const { createPrivateKey, createPublicKey, createHash, sign } = require('node:crypto');
+          const assert = require('node:assert/strict');
+          const dir = process.env.GITHUB_WORKSPACE + '/site/plus/';
+          const sha = data => createHash('sha256').update(data).digest('hex');
+          const payload = readFileSync(dir + 'v2/payload.json');
+          assert.ok(payload.length <= 4096);
+          const m = JSON.parse(payload);
+          assert.equal(m.schema, 2);
+          assert.equal(m.desktop, 11);
+          assert.equal(m.upstream.desktop, 11);
+          assert.equal(m.sequence, Number(process.env.GITHUB_RUN_ID));
+          assert.equal(sha(readFileSync(dir + 'index.html')), m.installerHash);
+          for (const [hash, size, ext] of [
+            [m.patch.hash, m.patch.size, '.bin'],
+            [m.upstream.recipeHash, m.upstream.recipeSize, '.json'],
+          ]) {
+            assert.match(hash, /^[a-f0-9]{64}$/);
+            const bytes = readFileSync(dir + 'v2/' + hash + ext);
+            assert.equal(bytes.length, size);
+            assert.equal(sha(bytes), hash);
+          }
+          const key = createPrivateKey({
+            key: Buffer.from(process.env.PLUS_ED25519_PKCS8, 'base64'), format: 'der', type: 'pkcs8',
+          });
+          assert.equal(key.asymmetricKeyType, 'ed25519');
+          const pub = createPublicKey(key).export({ format: 'pem', type: 'spki' });
+          assert.equal(pub, readFileSync(dir + 'public-key.pem', 'utf8'));
+          const envelope = {
+            payload: payload.toString('base64'),
+            signature: sign(null, payload, key).toString('base64'),
+          };
+          writeFileSync(dir + 'v2/manifest.json', JSON.stringify(envelope) + '\n', { flag: 'wx' });
+          unlinkSync(dir + 'v2/payload.json');
+          NODE
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
