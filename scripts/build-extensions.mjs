@@ -18,7 +18,9 @@ for (const browser of browsers) {
     const files = { ...common, 'manifest.json': await readFile(join(input, 'manifest.json')) };
     const manifest = JSON.parse(files['manifest.json']);
     if (newListing) {
-        manifest.name = 'TETR.IO 한국어 패치 by bicheondev';
+        const chrome = JSON.parse(await readFile(join(root, 'extensions/chrome/manifest.json')));
+        manifest.name = chrome.name;
+        manifest.description = chrome.description;
         manifest.browser_specific_settings.gecko.id = 'tetrio-korean-patch@bicheon.dev';
         files['manifest.json'] = Buffer.from(JSON.stringify(manifest, null, 2) + '\n');
     }

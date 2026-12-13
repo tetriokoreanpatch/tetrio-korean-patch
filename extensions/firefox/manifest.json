@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "TETR.IO 한국어 패치",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "TETR.IO 메뉴와 인게임 문구를 한국어로 표시합니다.",
   "icons": { "512": "icon.png" },
   "permissions": ["webRequest", "webRequestBlocking", "https://tetr.io/*"],
