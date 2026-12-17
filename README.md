@@ -102,7 +102,13 @@ npm run --silent audit:ui -- /path/to/index.html /path/to/tetrio.js /path/to/tet
 node scripts/check-game.mjs /path/to/tetrio.js
 ```
 
-## 한글 렌더링과 라이선스
+## 라이선스
+
+자체 패치 코드와 번역 도구에는 각 저작권자가 허용한 범위에서 [MIT 라이선스](LICENSE)가 적용됩니다. 코드의 전부 또는 상당 부분을 재배포할 때는 저작권 표시와 라이선스 전문을 함께 제공해 주세요.
+
+번역 데이터, 글꼴, 로고, TETR.IO와 TETR.IO PLUS의 원본 코드 및 리소스는 MIT 적용 범위에서 제외됩니다. 각 저작물에는 해당 권리자의 이용 조건이 적용됩니다.
+
+## 한글 렌더링과 글꼴 라이선스
 
 게임의 글꼴 이름과 굵기에 맞춰 한글 범위만 등록합니다. 영문, 숫자와 게임 전용 기호는 원본 글꼴에 맡깁니다.
 
